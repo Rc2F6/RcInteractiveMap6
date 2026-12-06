@@ -21,14 +21,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          # Тянуть по имени ссылки refs/heads/main, а не по raw SHA
-          # (репозиторий SHA-256; checkout@v4 по умолчанию запрашивает github.sha)
-          ref: main
-          fetch-depth: 0
-          persist-credentials: true
+      # actions/checkout@v4 делает `git init` SHA-1 и не умеет тянуть с SHA-256 сервера
+      # (fatal: mismatched algorithms: client sha1; server sha256). Делаем чекаут сами.
+      # `git clone` сам определяет object format сервера (SHA-256) и клонирует sha256.
+      - name: Checkout (SHA-256-compatible, no actions/checkout)
+        run: git clone --depth=1 https://github.com/${{ github.repository }}.git .
 
       - name: Upload static site (public/)
         uses: actions/upload-pages-artifact@v3
