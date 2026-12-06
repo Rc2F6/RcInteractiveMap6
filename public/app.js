@@ -861,7 +861,7 @@ function getCollectpinIconImg(cat, exact = false) {
   if (!src) return null
   if (!cpIconCache.has(src)) {
     const img = new Image()
-    img.src = src
+    img.src = resolveAsset(src)
     img.onload = () => { try { draw() } catch {} }
     cpIconCache.set(src, img)
   }
