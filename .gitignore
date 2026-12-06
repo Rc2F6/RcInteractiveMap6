@@ -1,0 +1,17 @@
+node_modules/
+
+# Логи и отладочные файлы (runtime, не исходник)
+*.log
+
+# Бэкапы и дампы (рабочие артемпты, не исходник)
+*.bak*
+*_bak*
+_cleanup_backup/
+_gtabase_capture/
+_gtabase_dump/
+collectpin_full_dump/
+References/
+Saves/
+
+# Локальный кэш переводов (runtime, не исходник)
+translation_cache.json

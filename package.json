@@ -1,0 +1,1 @@
+{"name":"leonida-desktop","version":"1.0.0","private":true,"type":"module","main":"desktop.mjs","scripts":{"start":"electron ."},"devDependencies":{"electron":"41.2.1"}}

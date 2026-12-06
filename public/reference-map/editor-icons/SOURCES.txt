@@ -1,0 +1,24 @@
+Sources for the optional marker icon sets
+
+Ferreira GTA 6 map
+https://fbritoferreira.github.io/gta6/
+Source files: https://github.com/fbritoferreira/gta6/tree/main/public/icons
+Lucide-derived symbols: see FERREIRA-LICENSE.txt.
+
+CollectPin
+https://collectpin.com/ru/gta-6/map/
+The marker and catalog symbols are rendered by the public map. SVG markup was
+saved as standalone images, with inherited foreground color set to white.
+
+GTABase
+https://www.gtabase.com/gta-6/map/
+GTABase map icons by Gregory Rodriguez Campoy and contributors. The source icon
+library credits Google Material Symbols (Apache 2.0, see APACHE-2.0.txt) and
+game-icons.net (CC BY 3.0, https://creativecommons.org/licenses/by/3.0/).
+Source catalog: https://www.gtabase.com/images/gta-6/maps/gtab-map/icons.js
+Vector glyphs were wrapped as SVGs and the published marker images were kept.
+
+IGN / MapGenie
+https://www.ign.com/maps/gta-6/leonida
+The public marker sprite was cut into individual images using the v191 atlas.
+https://media.mapgenie.io/v2/assets/prod/games/grand-theft-auto-6/icon-set/build/v191/atlas.json

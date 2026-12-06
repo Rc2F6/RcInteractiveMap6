@@ -1,0 +1,33 @@
+# Явное управление переводом строк: текст в LF, бинарные файлы не трогать
+* text=auto eol=lf
+
+# Исходные текстовые файлы
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.json text eol=lf
+*.svg text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.ps1 text eol=lf
+*.cmd text eol=crlf
+*.yml text eol=lf
+
+# Бинарные ресурсы карты (не конвертировать!)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.webp binary
+*.gif binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+*.dat binary
+*.har binary
+*.zip binary

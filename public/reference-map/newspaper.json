@@ -1,0 +1,136 @@
+{
+  "ok": true,
+  "title": "LEONIDA DAILY",
+  "scout": "COLLECTPIN SCOUT",
+  "dateStr": "понедельник, 7 декабря",
+  "issueNumber": "№ 37",
+  "mapSectionTitle": "Находки на карте",
+  "mapFinds": [],
+  "summary": {
+    "kick": "НА КАРТЕ СЕЙЧАС",
+    "head": "5371 ТОЧКА",
+    "deckHtml": "<b class=\"g\">20</b> подтверждено · <b class=\"o\">5351</b> на проверке",
+    "cats": "Случайные события — 606 · Жёлтые ящики — 599 · Коллекционные карточки — 490 · Стоянки транспорта — 314"
+  },
+  "freshHeading": "СВЕЖИЕ НАХОДКИ",
+  "freshFinds": [
+    {
+      "pinId": "g6-watch-southside-trap-house",
+      "title": "Люксовые часы: B&G Ark Royal Ashore - Rose (притон в Саутсайде)",
+      "categoryLabel": "КОЛЛЕКЦИОННЫЕ ЧАСЫ",
+      "image": "/reference-map/gazeta-media/0e63355b4a121b.jpg"
+    },
+    {
+      "pinId": "g6-og6-easter-egg-141",
+      "title": "Маршлендский спортзал",
+      "categoryLabel": "СЕКРЕТЫ"
+    },
+    {
+      "pinId": "g6-og6-random-event-631",
+      "title": "M7 Роб Гамлет Поун",
+      "categoryLabel": "СЛУЧАЙНЫЕ СОБЫТИЯ"
+    },
+    {
+      "pinId": "g6-og6-vehicle-spawn-238",
+      "title": "Vapid Sandking XT",
+      "categoryLabel": "СТОЯНКИ ТРАНСПОРТА"
+    },
+    {
+      "pinId": "g6-og6-random-event-630",
+      "title": "Двухавтомобильный аварий",
+      "categoryLabel": "СЛУЧАЙНЫЕ СОБЫТИЯ"
+    },
+    {
+      "pinId": "g6-og6-scoop-container-206",
+      "title": "Контейнер SCOOP (остров)",
+      "categoryLabel": "ТАЙНИКИ"
+    },
+    {
+      "pinId": "g6-og6-random-event-629",
+      "title": "Заключительная глава",
+      "categoryLabel": "СЛУЧАЙНЫЕ СОБЫТИЯ"
+    },
+    {
+      "pinId": "g6-og6-easter-egg-140",
+      "title": "Позвони Кирку Флайеру",
+      "categoryLabel": "СЕКРЕТЫ"
+    }
+  ],
+  "gtaNewsSecTitle": "НОВОСТИ GTA VI",
+  "gtaNews": [
+    {
+      "id": "gta-news-1",
+      "date": "5 декабря",
+      "title": "Разработчики GTA 6: тихие миссии самые трудные",
+      "text": "Разработчики GTA 6 признали, что тихие миссии были самыми трудными в создании.",
+      "links": [
+        {
+          "label": "источник →",
+          "href": "https://news.google.com/rss/articles/CBMickFVX3lxTE9qbC1DVld2RG5kVnlWTFBXTm5FVVZLLUZNbnVhNmwta1VTYWFHUUpRcGlfcDJFWHA4a1RGX09QcTcxTmlVVl9LZVFyT2pUWERHRVBOXzEyWUhVMElOU1BLOVg1SVU4eDlsTnh3anhnU2ZNZw?oc=5"
+        }
+      ],
+      "images": []
+    },
+    {
+      "id": "gta-news-2",
+      "date": "30 ноября",
+      "title": "Вредоносный код в репозиториях GTA 6",
+      "text": "Хакер использовал фейковые скиллы Claude для распространения вредоносного ПО. Пострадали более 480 репозиториев GitHub, включая порты GTA 6.",
+      "links": [
+        {
+          "label": "источник →",
+          "href": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQUWRWS2Y2TUNkZDZBbFVobWlQakdraFJ1cW1LSjZHVnRNNk1zc2N6NzlkQXA0NUdiS0VDWnZoMVh2a1V5VERDcE9VTVNzMDJiaGVlM3NJeDZVRlgyaUhlaXlJb3lNWUIzNk1tYnJzUTQzVm1mbnUybkRYbDREZkQyMG82Q1NranUyVFBnNDhLNldvOEFyd0o0UWJHWUI2c2pzVlRkSHBWZFBDVi1NUlZLWWFTUjdYU001OWVlbFhtYXRmWl9LWDNzOHROY01rcFlZVV91WQ?oc=5"
+        }
+      ],
+      "images": []
+    },
+    {
+      "id": "gta-news-3",
+      "date": "30 ноября",
+      "title": "Саундтрек GTA VI возглавил Billboard",
+      "text": "Саундтрек GTA VI стал первым видеоигровым альбомом, возглавившим Billboard Chart, сообщает Pitchfork.",
+      "links": [
+        {
+          "label": "источник →",
+          "href": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOV0Q3UUtVVF8zTzNzRjZKajdVRVhHNFo3UnhhRm5oaU91YWdZNWE5U1ZCaU1wVEpWa3ZkWkJCdXFETzR5cVBudFVId21MWklQX3dGTUtyT1VnempwdWpmenFNUUVHZVQ0a2JpUnY1OTNLbkZVWUkyLXZRRlFtaTlQb0RrdlE3djRGUndEM04wOXpyalNjT0oySV9PUXBnUXNlMDBQSA?oc=5"
+        }
+      ],
+      "images": []
+    },
+    {
+      "id": "gta-news-4",
+      "date": "29 ноября",
+      "title": "GTA 6 отказывается от повторов миссий ради свободы сюжета",
+      "text": "Rockstar заявляет, что GTA 6 отказывается от повторов миссий ради свободы сюжета.",
+      "links": [
+        {
+          "label": "источник →",
+          "href": "https://news.google.com/rss/articles/CBMiR0FVX3lxTFAxaUJJU2xIX3locUFhV1pxV0dRRzFhbkhKYkZDaEh4b09ZTWlvanhPbzFRdGZENFowcHNrWHBtSmZJYlRZSjVz?oc=5"
+        }
+      ],
+      "images": []
+    },
+    {
+      "id": "gta-news-5",
+      "date": "26 ноября",
+      "title": "Как открыть новые прически у Люсии и Джейсона в GTA 6",
+      "text": "Radio Times объясняет, какие прически доступны для персонажей Люсии и Джейсона и как их разблокировать в GTA 6.",
+      "links": [
+        {
+          "label": "источник →",
+          "href": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPVEFFQW9leUtUM3IwOFFvQnJvMEh2ZV9wUHgzNmh6R2pna1QxUURMZmtyTlIwZ2tKejZNLTJHeVNuOHk0WHBHTFlBWWFWQmVlN2U2UEFLTlhNLUdaNlpwaTRiVVNDU2oxdnRXb0hnX0xEYk1mYWM1dzNIM3l1azZKd284TFhlOWdpWk5iOG1oVDRzeTQyYkNraDFOSEo2SWF0aHVXem45QXliZw?oc=5"
+        }
+      ],
+      "images": []
+    }
+  ],
+  "footerNote": "Главную новость считает сама карта. Каждую новость проверяем вручную, у каждой — ссылка на источник; слухи помечены.",
+  "localImages": [
+    "/reference-map/gazeta-media/d5922646ce0bf6.jpg",
+    "/reference-map/gazeta-media/0e63355b4a121b.jpg",
+    "/reference-map/gazeta-media/2b14b7b8aed42c.jpg"
+  ],
+  "hasUnread": true,
+  "addedPointsCount": 0,
+  "scannedAt": "2026-12-06T22:02:28.395312+00:00"
+}

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Леонида · Атлас GTA VI</title>
+  <link rel="icon" href="./leonida-icon.ico" type="image/x-icon" sizes="any">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <aside class="sidebar" id="atlas-sidebar">
+      <div class="brand">
+        <span>ИНТЕРАКТИВНАЯ КАРТА ЛЕОНИДЫ</span>
+        <h1>GRAND THEFT AUTO VI</h1>
+      </div>
+
+      <nav class="tabs" aria-label="Разделы">
+        <button class="tab active" data-tab="locations" type="button">Локации</button>
+        <button class="tab" data-tab="custom" type="button">Мои метки</button>
+        <button class="tab" data-tab="ps5" type="button">PS5</button>
+        <button id="settings-tab" class="tab" data-tab="settings" type="button">Настройки</button>
+      </nav>
+
+      <section id="tab-locations" class="tab-panel">
+        <input id="search" type="search" placeholder="Поиск меток..." autocomplete="off">
+
+        <div class="section-head">
+          <span>Все метки</span>
+          <div class="mini-actions">
+            <button id="show-all" class="link-btn" type="button">ПОКАЗАТЬ</button>
+            <button id="hide-all" class="link-btn" type="button">СКРЫТЬ</button>
+          </div>
+        </div>
+
+        <div class="progress-row">
+          <span>Найдено: <strong id="done-count">0</strong></span>
+          <span>Всего: <strong id="total-count">0</strong></span>
+        </div>
+
+        <div class="found-controls">
+          <label class="checkbox-row">
+            <input id="hide-completed" type="checkbox">
+            <span>Скрыть найденные</span>
+          </label>
+          <button id="reset-found" class="link-btn" type="button">Сбросить найденные</button>
+        </div>
+
+        <div id="categories" class="categories-grid"></div>
+        <ul id="search-results" class="search-results" hidden></ul>
+      </section>
+
+      <section id="tab-custom" class="tab-panel" hidden>
+        <div class="actions">
+          <button id="add" type="button" aria-pressed="false">＋ Метка</button>
+          <button id="player" type="button" aria-pressed="false">◎ Персонаж</button>
+        </div>
+        <p id="hint" class="hint">Выберите действие, затем кликните на карту.</p>
+
+        <div class="divider"></div>
+        <div class="section-head">Подложка карты</div>
+        <div class="actions">
+          <button id="reference-map" type="button">Карта Леониды</button>
+          <button id="default-map" type="button">Постер Rockstar</button>
+          <button id="import-map" type="button">Загрузить подложку</button>
+        </div>
+
+        <div class="divider"></div>
+        <div class="section-head">Сохранённые точки</div>
+        <ul id="custom-markers" class="custom-list"></ul>
+      </section>
+
+      <section id="tab-ps5" class="tab-panel" hidden>
+        <div class="section-head">PS Remote Play и авто-трекинг</div>
+        <p class="hint">Войдите в PSN и введите 8-значный код из настроек PS5. Трекер запускается автоматически вместе с приложением и обновляет позицию игрока один раз при открытии карты в игре.</p>
+        <div class="actions">
+          <button id="launch-rp" type="button" class="full-btn">Запустить PS Remote Play</button>
+          <button id="toggle-tracker" type="button" class="full-btn" aria-pressed="false">Запустить авто-трекинг</button>
+        </div>
+        <p id="tracker-status" class="hint">Трекер выключен.</p>
+
+        <div class="divider"></div>
+        <div class="section-head">Консоли в локальной сети</div>
+        <button id="scan" type="button" class="full-btn">Найти PS5 в локальной сети</button>
+        <p id="scan-status" class="hint">Поиск не запускался.</p>
+        <ul id="consoles" class="custom-list"></ul>
+        <div class="divider"></div>
+        <a class="ext-link" href="https://www.playstation.com/en-gb/support/games/playstation-remote-play-on-pc-and-mac/" target="_blank" rel="noreferrer">Инструкция PS Remote Play</a>
+      </section>
+      <section id="tab-settings" class="tab-panel" hidden>
+        <p id="backup-hint" class="hint">Автосохранение каждые 10 минут. Можно также сохранить отдельный файл и загрузить его позже.</p>
+        <div class="actions">
+          <button id="backup-save" type="button">Сохранить</button>
+          <button id="backup-load" type="button">Загрузить</button>
+        </div>
+        <button id="edit-icons" type="button">Редактировать иконки</button>
+        <p id="backup-status" class="hint" role="status"></p>
+      </section>
+    </aside>
+    <button id="sidebar-toggle" type="button" aria-controls="atlas-sidebar" aria-expanded="true" aria-label="Свернуть меню">‹</button>
+
+    <canvas id="map" tabindex="0" aria-label="Карта Леониды"></canvas>
+    <div id="crosshair" aria-hidden="true">＋</div>
+
+    <div id="marker-move-status" class="marker-move-status" role="status" hidden></div>
+    <div id="popup" class="popup" hidden></div>
+
+    <button id="gazeta-btn" class="gz-btn unread" type="button" title="Leonida Daily — Газета" aria-label="Leonida Daily — Газета">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 5h13v14H6a2 2 0 0 1-2-2z"></path>
+        <path d="M17 8h3v9a2 2 0 0 1-2 2"></path>
+        <path d="M7 8h7M7 11h7M7 14h4"></path>
+      </svg>
+      <span>ГАЗЕТА</span>
+    </button>
+
+    <button id="lang-switch" class="lang-switch" type="button" title="Сменить язык / Switch language" aria-label="Переключить язык">
+      <span class="lang-flag" aria-hidden="true">
+        <svg viewBox="0 0 24 16"><rect width="24" height="5.33" fill="#fff"/><rect y="5.33" width="24" height="5.33" fill="#0039a6"/><rect y="10.66" width="24" height="5.34" fill="#d52b1e"/></svg>
+      </span>
+      <span class="lang-flag" aria-hidden="true">
+        <svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#012169"/><path d="M0 0l24 16M24 0L0 16" stroke="#fff" stroke-width="3"/><path d="M0 0l24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.6"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="3"/></svg>
+      </span>
+      <span class="lang-thumb" aria-hidden="true"></span>
+    </button>
+
+    <div class="nav" aria-label="Масштаб">
+      <button id="zoom-in" type="button" title="Приблизить">+</button>
+      <button id="zoom-out" type="button" title="Отдалить">−</button>
+      <button id="reset" type="button" title="Сбросить вид">⤢</button>
+    </div>
+    <div id="gazeta-backdrop" class="gz-backdrop" hidden>
+      <div class="gz" role="dialog" aria-modal="true" aria-label="Leonida Daily">
+        <div class="gz-topbar">
+          <button type="button" class="gz-back" id="gz-close">← К карте</button>
+          <button type="button" class="gz-refresh" id="gz-refresh">↻ Обновить</button>
+        </div>
+        <div id="gz-refresh-status" class="gz-refresh-status" role="status" hidden></div>
+        <div id="gz-content"></div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
