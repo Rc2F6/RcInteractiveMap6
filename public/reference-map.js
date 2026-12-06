@@ -1,3 +1,10 @@
+const TILE_ROOT = new URL('.', document.baseURI).href
+function tileUrl(u) {
+  if (typeof u !== 'string' || !u) return u
+  if (/^(?:https?:|data:|blob:|leonida:)/i.test(u)) return u
+  return new URL(u.replace(/^\//, ''), TILE_ROOT).href
+}
+
 export async function loadReferenceMap(onTileReady) {
   const response = await fetch('./reference-map/atlas.json')
   if (!response.ok) throw new Error('Missing reference atlas')
@@ -22,7 +29,7 @@ export async function loadReferenceMap(onTileReady) {
         y: Number(y),
         w: Number(w),
         h: Number(h),
-        source: src || `/reference-map/${z}/${a}/${b}.jpg`,
+        source: tileUrl(src || `reference-map/${z}/${a}/${b}.jpg`),
         image: null,
         failed: false,
       })
@@ -37,7 +44,7 @@ export async function loadReferenceMap(onTileReady) {
         y: a * size - x0 * 256,
         w: size,
         h: size,
-        source: `/reference-map/${z}/${a}/${b}.jpg`,
+        source: tileUrl(`reference-map/${z}/${a}/${b}.jpg`),
         image: null,
         failed: false,
       })
@@ -81,7 +88,7 @@ export async function loadReferenceMap(onTileReady) {
         let tile = fetchedDetail.get(key)
         if (!tile) {
           tile = {z, x: detailX + b * span, y: detailY + a * span, w: span, h: span, remote: true,
-            source: `/reference-map/gtabase-in-game/${z}/${z},${a},${b}.webp`}
+            source: tileUrl(`reference-map/gtabase-in-game/${z}/${z},${a},${b}.webp`)}
         }
         fetchedDetail.delete(key)
         fetchedDetail.set(key, tile)

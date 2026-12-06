@@ -202,7 +202,7 @@ button[aria-pressed="true"] { background: var(--accent) !important; color: #0f0c
   height: 100%;
   overflow-y: auto;
   background-color: #ede3cd;
-  background-image: url("/reference-map/gazeta-media/paper.webp");
+  background-image: url("./reference-map/gazeta-media/paper.webp");
   background-size: 100% auto;
   background-position: center top;
   background-repeat: repeat-y;
@@ -220,8 +220,8 @@ button[aria-pressed="true"] { background: var(--accent) !important; color: #0f0c
 /* === GAZETA_STYLES_START === */
 @font-face {
   font-family: "LeonidaOswald";
-  src: url("/reference-map/gazeta-media/oswald-cyr.woff2") format("woff2"),
-       url("/reference-map/gazeta-media/oswald-lat.woff2") format("woff2");
+  src: url("./reference-map/gazeta-media/oswald-cyr.woff2") format("woff2"),
+       url("./reference-map/gazeta-media/oswald-lat.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -275,7 +275,7 @@ button[aria-pressed="true"] { background: var(--accent) !important; color: #0f0c
   height: 100%;
   overflow-y: auto;
   background-color: #ede3cd;
-  background-image: url("/reference-map/gazeta-media/paper.webp");
+  background-image: url("./reference-map/gazeta-media/paper.webp");
   background-size: cover;
   background-position: center top;
   background-repeat: no-repeat;
@@ -352,7 +352,7 @@ button[aria-pressed="true"] { background: var(--accent) !important; color: #0f0c
   width: 100%;
   height: 54px;
   background-color: transparent;
-  background-image: url("/reference-map/gazeta-media/skyline.webp");
+  background-image: url("./reference-map/gazeta-media/skyline.webp");
   background-size: 100% 100%;
   background-position: center bottom;
   background-repeat: no-repeat;

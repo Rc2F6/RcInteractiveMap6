@@ -528,8 +528,18 @@ function initBackupUI() {
   }
 }
 
+const ASSET_BASE = new URL('.', document.baseURI).href
+function resolveAsset(url) {
+  if (typeof url !== 'string' || !url) return url
+  if (/^(?:https?:|data:|blob:|leonida:)/i.test(url)) return url
+  return new URL(url.replace(/^\//, ''), ASSET_BASE).href
+}
 function markerImageSrc(src) {
-  return /^(?:https?:|data:image\/|\/)/i.test(src) ? src : '/reference-map/media/' + src
+  if (typeof src !== 'string' || !src) return src
+  if (/^(?:https?:|data:image\/|blob:|leonida:)/i.test(src)) return src
+  let p = src.replace(/^\//, '')
+  if (!/^(reference-map\/|images\/)/.test(p)) p = 'reference-map/media/' + p
+  return resolveAsset(p)
 }
 
 function categoryColor(category = '') {
@@ -1220,12 +1230,12 @@ function categoryFilterIcon(slug, item, icons) {
   if (overriddenIcon) return renderIconSwatch(overriddenIcon, 18)
   const element = document.createElement('span')
   const meta = uiData?.collectpinIcons?.[slug]
-  const src = item?.iconSrc || meta?.src
+  const src = resolveAsset(item?.iconSrc || meta?.src)
   element.className = 'cat-icon'
   if (src) {
     element.style.cssText = `background:${meta?.color || categoryColor(slug)} url('${src}') center / 100% 100%;border-radius:50%`
   } else if (spriteImage?.naturalWidth && item?.icon) {
-    element.style.cssText = `background-image:url('/reference-map/icons.png');background-size:${spriteImage.naturalWidth * .3}px ${spriteImage.naturalHeight * .3}px;background-position:-${item.icon.x * .3}px -${item.icon.y * .3}px`
+    element.style.cssText = `background-image:url('./reference-map/icons.png');background-size:${spriteImage.naturalWidth * .3}px ${spriteImage.naturalHeight * .3}px;background-position:-${item.icon.x * .3}px -${item.icon.y * .3}px`
   } else {
     element.className = 'cat-dot'
     element.style.background = categoryColor(slug)
@@ -2033,7 +2043,7 @@ async function loadUiAssets() {
   try {
     if (uiData?.hasIcons) {
       spriteImage = new Image()
-      spriteImage.src = '/reference-map/icons.png'
+      spriteImage.src = './reference-map/icons.png'
       await spriteImage.decode()
     }
   } catch {}
@@ -2349,7 +2359,7 @@ function focusPointById(rawId) {
 
 
 function renderNewspaperCard(item) {
-  const imgs = (item.images || []).map(src => `<img src="${src}" alt="">`).join('')
+  const imgs = (item.images || []).map(src => `<img src="${resolveAsset(src)}" alt="">`).join('')
   const ptBtn = item.pointId
     ? `<a href="#" class="gz-point" data-jump-pin="${item.pointId}">Показать точку на карте →</a>`
     : ''
