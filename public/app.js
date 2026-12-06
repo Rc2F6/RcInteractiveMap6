@@ -2579,7 +2579,7 @@ function renderIconSwatch(iconItem, size = 26, lazy = false) {
   }
   if (iconItem.type === 'svg' && iconItem.src) {
     const img = document.createElement('img')
-    img.src = iconItem.src
+    img.src = resolveAsset(iconItem.src)
     img.alt = iconItem.label
     if (lazy) img.loading = 'lazy'
     const inner = iconItem.composed ? '100%' : '82%'
@@ -3289,7 +3289,7 @@ function openIconWorkshop(initialIconKey = '') {
     refresh()
     if (icon.src) {
       const image = new Image()
-      image.src = icon.src
+      image.src = resolveAsset(icon.src)
       try { await image.decode() } catch { return }
       if (version !== generation) return
       ctx.drawImage(image, 0, 0, 32, 32)
@@ -3456,7 +3456,7 @@ function openIconWorkshop(initialIconKey = '') {
       const url = URL.createObjectURL(file)
       try {
         const image = new Image()
-        image.src = url
+        image.src = resolveAsset(url)
         await image.decode()
         const imported = image.naturalWidth === 32 && image.naturalHeight === 32
           ? image : await cropImportedIcon(image)
