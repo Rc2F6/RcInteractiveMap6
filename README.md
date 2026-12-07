@@ -7,6 +7,12 @@
 
 ---
 
+## Происхождение
+
+Программа **навайбкодина нейросетью** — **автор бот.** Код, данные, интерфейс, README и большая часть содержимого созданы с AI-ассистированием; **проверяйте** перед публикацией, использованием и лицензированием. 
+
+---
+
 ## Что это за программа
 
 «Леонида · Атлас GTA VI» — атлас/интерактивная карта для исследования мира Grand Theft Auto VI. Можно панорамировать и масштабировать карту, смотреть тысячи точек интереса по категориям, отмечать найденное, искать места, ставить свои метки, менять подложку карты, настраивать иконки, сохранять и восстанавливать прогресс, связывать карту с PS5 (PS Remote Play и авто-трекинг позиции персонажа) и запускать всё как веб-страницу или как приложение Electron.
@@ -46,19 +52,46 @@ npm start
 
 ### Локации и метки
 
-- **Точки интереса** из `reference-map/atlas.json`: свойства, иконки, категории/подкатегории, цвета, `filterGroup`, поиск (`Поиск метки…`), фильтры.
-- **Категории**: «Показать»/«Скрыть» всё, дерево подразделов, «Добавить подраздел», «Добавить метку в подраздел»/в центре карты, перетаскивание, удаление.
-- **Найденное**: отметка «найдено», «Скрыть найденные», «Сбросить найденные», прогресс «Найдено / Всего», сохранение в `localStorage`.
-- **Мои метки (custom markers)**: добавить/переместить/удалить, типы `pin` и `character`, свои изображения метки (`images`, data-URL, до 15 МБ), попапы, сохранение; в Electron `__custom_pins`, `/reference-map/media/custom-*`, `backup-media`, `custom-pins.json`.
-- **Персонаж**: `◎ Персонаж`, маркер позиции игрока, `player`, `player:position`.
-- **Попапы меток**: картинка-подсказка, заголовок, описание, источники/ссылки, «Открыть фото места», «Показать на карте», навигация по найденным, `filterGroup`, редактирование, удаление.
-- **Смена языка**: RU / EN (`lang-switch`), переводы `name`/`name_en`, `labelRu`, `label`, локализация интерфейса.
+- **Точки интереса** из `reference-map/atlas.json`: свойства, иконки, категории/подкатегории, цвета, `filterGroup`, поиск (`Поиск метки…`), фильтры. 
+- **Категории**: «Показать»/«Скрыть» всё, дерево подразделов, «Добавить подраздел», «Добавить метку в подраздел»/в центре карты, перетаскивание, удаление. 
+- **Найденное**: отметка «найдено», «Скрыть найденные», «Сбросить найденные», прогресс «Найдено / Всего», сохранение в `localStorage`. 
+- **Мои метки (custom markers)**: добавить/переместить/удалить, типы `pin` и `character`, свои изображения метки (`images`, data-URL, до 15 МБ), попапы, сохранение; в Electron `__custom_pins`, `/reference-map/media/custom-*`, `backup-media`, `custom-pins.json`. 
+- **Персонаж**: `◎ Персонаж`, маркер позиции игрока, `player`, `player:position`. 
+- **Попапы меток**: картинка-подсказка, заголовок, описание, источники/ссылки, «Открыть фото места», «Показать на карте», навигация по найденным, `filterGroup`, редактирование, удаление. 
+- **Смена языка**: RU / EN (`lang-switch`), переводы `name`/`name_en`, `labelRu`, `label`, локализация интерфейса. 
+
+### Полная настройка фильтров под себя
+
+**Переименование.** ПКМ по строке категории/подраздела/группы → **«Переименовать»** (`renameFilterLabel`, `bindFilterRename`, `renderCategories`, `renderCategory`, `renderSubsection`, `filterHeadingKey`, `filterHeadingName`, `editTextDialog`, `renderPinEditor`, `renderIconWorkshop`, `editTextDialog`). Можно переименовать:
+- **имя каталога (категории);**
+- **имя подкаталога (подраздела/группы);**
+- **заголовки секций** `filterHeadingKey(section)`, `filterHeadingName(section)`, **групп** `filterHeadingKey(section, group)`, `filterHeadingName(section, group)`; 
+- **названия меток** (`name`, `name_en`, `pName`, `localizedCategory`, `iconWorkshop.labels`, `extraCategoryLabels`, `uName`); 
+- **описание метки** (`description`, `description_en`, `desc`, `desc_en`, `pDesc`, `cleanDesc`); 
+- **категорию** `category`, `filterCategory`, **подраздел** `filterGroup`, **тип** `kind`, **позицию** `x`/`y`, **картинки** `images`, **иконку** `icon_key`, **статус** «найденное»/`completed`. 
+
+Переименования + структура сохраняются в `iconWorkshop` (`leonida.icon-workshop.v1`, `labels`, `markerFilters`, `filterOrders`, `setNames`, `setOrder`, `groups`, `deletedFilterCategories`, `deletedSets`, `extraCategoryLabels`, `icons`, `hidden`, `iconOrder`); правки меток — `markerEdits`, `custom-pins`, `saveProgress`, `persistCustomPinsForever`, `pointKey`, `filterCategoryOf`, `filterCategoryAliases`, `canonicalFilterCategory`, `filterSlugs`, `completed`. 
+
+**Сортировка.** `makeFilterOrderable`, `filterOrders` (перетаскивание + `ArrowUp`/`ArrowDown`); `openIconPicker`, `openIconWorkshop`, `renderIconSwatch`, `renderIcons`. `iconOrder`; список наборов `setOrder`. Порядок сохраняется `saveProgress`. 
 
 ### Иконки
 
-- Встроенные наборы иконок (`ui.json`): спрайт `icons.png`, `collectpinIcons`, `editorIcons`, `iconMap`, `collectpin-icons`, `editor-icons`, `categoryIconOverrides`, «Сменить иконки категории».
-- **Мастерская иконок («Редактировать иконки»)**: наборы, переименование, скрытие, свои иконки, загрузка своей 32×32, загрузка изображения с обрезкой (`cropImportedIcon`), SVG/спрайт, экспорт.
-- `editor-icons` (Ferreira / GTABase / CollectPin / MapGenie и др.), `collectpin-icons`; **лицензии источников** сохраняются (`public/reference-map/editor-icons/*LICENSE*`, `SOURCES.txt`, `APACHE-2.0.txt`, `FERREIRA-LICENSE.txt`).
+- **Встроенные наборы иконок** (`ui.json`): спрайт `icons.png`, `collectpinIcons`, `editorIcons`, `iconMap`, `collectpin-icons`, `editor-icons`, `categoryIconOverrides`, «Сменить иконки категории». 
+- **Редактирование иконок меток.** В `renderPinEditor` кнопка `pin-editor-icon` + `renderIconSwatch(pinIcon(draft))`; `openIconPicker`. Для метки можно выбрать/сменить `icon_key`, `draft.icon_key`, `draft.iconEditedAt`, `renderPinEditor`, `markerIconKey`, `pinIcon`. 
+- **Загрузка своих картинок.** `imageButton` (`renderPinEditor`): файл → `FileReader.readAsDataURL` → `draft.images`; любые картинки метки `images`, `markerImageSrc`, `resolveAsset`; в Electron `__custom_pins`, `/reference-map/media/custom-*`, `backup-media`. 
+- **Загрузка своих иконок.** Мастерская иконок `[data-upload]`, `[data-new]`, `[data-save]`, `[data-move]`, `[data-delete]`, `renderIconSwatch`, `iconWorkshop.icons`. Встроенные `editorIcons`, `collectpinIcons`, `renderIconSwatch`, `getAllAvailableIcons`. 
+
+### Мастерская иконок («Редактировать иконки»)
+
+- **Свой 32×32-пиксельный редактор иконок** (`canvas.width=canvas.height=32`, `image`, `getImageData`, `putImageData`, `ctx`, `render`): карандаш, ластик, заливка, цвет, ластик, инструменты, история undo/redo, копировать/вставить/дублировать, перевернуть/повернуть, выделение, заливка, обрезка. 
+- **Загрузка своих картинок + иконок** `[data-upload]`. `image/png`, `image/webp`, `image/jpeg`, `image/gif`, `image/bmp`, `image/x-icon`. 
+- **Авто-уменьшение картинки до 32×32.** Если загруженная картинка не 32×32, она автоматически масштабируется/уменьшается: `cropImportedIcon`. Открывается `icon-crop-dialog`, можно подвинуть и изменить выделение, уменьшить/увеличить кадр, сохранить; `ctx.drawImage(image,x,y,size,size,0,0,32,32)`; результат — `canvas` 32×32. Если картинка уже 32×32, `cropImportedIcon` не вызывается. 
+- **Создание/сохранение/перемещение/удаление/дублирование** своих иконок `[data-new]`, `[data-save]`, `[data-move]`, `[data-delete]`, `[data-name-status]`. `iconWorkshop.icons`, `canvas.toDataURL('image/png')`. 
+- **Свои наборы иконок + сортировка.** `[data-group]`, `[data-set-name]`, `[data-set-delete]`, `renderSetList`, `renderIcons`, `iconSets`, `setNames`, `setOrder`, `deletedSets`, `groups`, `iconOrder`, `filterOrders`, `source`, `icon-picker-source`. 
+- **Замена иконок.** 
+  - **Индивидуально для каждой метки на карте:** `renderPinEditor`, `draft.icon_key`, `draft.iconEditedAt`, `openIconPicker`, `renderIconSwatch`, `markerIconKey`, `pinIcon`, `point.icon_key`. 
+  - **Для всей группы в левой панели фильтров:** `categoryFilterIcon`, `categoryIconOverrides`, `renderIconSwatch`, `openIconPicker`, `renderCategories`, `saveProgress('leonida.category-icons.v1.' + selectedMap, [...categoryIconOverrides])`. 
+- `editor-icons` (Ferreira / GTABase / CollectPin / MapGenie и др.), `collectpin-icons`; **лицензии источников** сохраняются (`public/reference-map/editor-icons/*LICENSE*`, `SOURCES.txt`, `APACHE-2.0.txt`, `FERREIRA-LICENSE.txt`). 
 
 ### Сохранение / бэкап
 
