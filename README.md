@@ -15,7 +15,7 @@
 
 ## Что это за программа
 
-«Леонида · Атлас GTA VI» — атлас/интерактивная карта для исследования мира Grand Theft Auto VI. Можно панорамировать и масштабировать карту, смотреть тысячи точек интереса по категориям, отмечать найденное, искать места, ставить свои метки, менять подложку карты, настраивать иконки, сохранять и восстанавливать прогресс, связывать карту с PS5 (PS Remote Play и авто-трекинг позиции персонажа) и запускать всё как веб-страницу или как приложение Electron.
+«Леонида · Атлас GTA VI» — атлас/интерактивная карта для исследования мира Grand Theft Auto VI. Можно масштабировать карту, смотреть тысячи точек интереса по категориям, отмечать найденное, искать места, ставить свои метки, менять подложку карты, настраивать иконки, сохранять и восстанавливать прогресс, связывать карту с PS5 (PS Remote Play и авто-трекинг позиции персонажа; трекинг пока не совсем работает, в стадии разработки) и запускать всё как веб-страницу или как приложение Electron.
 
 ---
 
@@ -44,9 +44,9 @@ npm start
 
 ### Карта
 
-- **Интерактивная canvas-карта Леониды (GTA VI)**: панорамирование, масштаб (`+`/`−`, «Сбросить вид»), зум колесом/кнопками, подсветка под курсором, `imageSmoothingQuality='high'`, кроссхейр.
+- **Интерактивная canvas-карта Леониды (GTA VI)**: масштаб (`+`/`−`, «Сбросить вид»), зум колесом/кнопками, подсветка под курсором, `imageSmoothingQuality='high'`, кроссхейр.
 - **Тайловые подложки** `reference-map` (`reference-map/1..16`), `gtabase-in-game` (высокая детализация `gtabase-in-game/<4-7>`, масштаб `minScale=6`, `remoteZ`), `reference-map/gtab-jpg`, спрайт `icons.png`.
-- **Высокая детализация при увеличении** (`gtabase-in-game`, `findBestBaseCrop`, `overlayActive = scale >= minScale`); в Electron недостающие тайлы докачиваются с `www.gtabase.com` через бэкенд (`readMissingDetailTile`, кэш `detail-tiles`, `RIFF/WEBP`-проверка, таймаут); на статическом хостинге работают залитые тайлы.
+- **Высокая детализация при увеличении** (`gtabase-in-game`, `findBestBaseCrop`, `overlayActive = scale >= minScale`); в Electron недостающие тайлы докачиваются через бэкенд (`readMissingDetailTile`, кэш `detail-tiles`, `RIFF/WEBP`-проверка, таймаут); на статическом хостинге работают залитые тайлы.
 - **Подложка карты**: `reference-map` («Карта Леониды»), `rockstar` («Постер Rockstar»), своя подложка «Загрузить подложку» (JPEG/PNG/WebP, до 32 МБ; в Electron `map:select`, `map:remember`, `/maps/<sha256>`, `leonida://atlas/maps/...`).
 - **Сворачиваемая боковая панель**.
 
@@ -115,7 +115,7 @@ npm start
 - `public/style.css` — стили.
 - `public/reference-map/` — `atlas.json`, `ui.json`, `heatmaps.json`, тайлы `1-16`, `gtabase-in-game`, `gtab-jpg`, `media`, `editor-icons`, `collectpin-icons`, `icons.png`.
 - `public/leonida.jpg`, `public/leonida-icon.ico`.
-- `desktop.mjs` — Electron main, `leonida://atlas`, `__custom_pins`, `__client_log`, `readMissingDetailTile`, `www.gtabase.com`, PS5, IPC `map:*`, `ps5:*`, `registerBackupHandlers`, отладочные логи.
+- `desktop.mjs` — Electron main, `leonida://atlas`, `__custom_pins`, `__client_log`, `readMissingDetailTile`, PS5, IPC `map:*`, `ps5:*`, `registerBackupHandlers`, отладочные логи.
 - `atlas-backup.mjs` — бэкап.
 - `discovery.mjs`, `remote-play.mjs`, `remote_play_tracker.py`, `intercept_site.py`.
 - `preload.cjs` — безопасный мост Electron (`contextIsolation`, `sandbox`, `nodeIntegration=false`).
@@ -130,14 +130,14 @@ npm start
 
 Карта рисуется на canvas из `reference-map/1-16` + `gtabase-in-game`. Высокое разрешение `gtabase-in-game/<4-7>` активируется `scale >= minScale(6)`.
 
-- **Electron** (`leonida://atlas`): недостающие `gtabase-in-game` тайлы **докачиваются с `www.gtabase.com`** (`readMissingDetailTile`, same-origin прокси, кэш, `RIFF/WEBP`, таймаут, `pendingDetail`). Полное качество + PS5 + `__custom_pins` + `__client_log` + `leonida://` + `/maps`.
-- **Статический GitHub Pages**: нет серверного прокси; работают залитые тайлы. Для полной детализации залейте полные `public/reference-map/gtabase-in-game` + `reference-map/1-16`. **`download-gtabase.mjs`** выкачивает всё с `www.gtabase.com`. Cross-origin с `www.gtabase.com` + canvas `drawImage` + `getImageData` без прокси недоступно (canvas taint/CORS).
+- **Electron** (`leonida://atlas`): недостающие `gtabase-in-game` тайлы **докачиваются** (`readMissingDetailTile`, same-origin прокси, кэш, `RIFF/WEBP`, таймаут, `pendingDetail`). Полное качество + PS5 + `__custom_pins` + `__client_log` + `leonida://` + `/maps`.
+- **Статический GitHub Pages**: нет серверного прокси; работают залитые тайлы. Для полной детализации залейте полные `public/reference-map/gtabase-in-game` + `reference-map/1-16`. **`download-gtabase.mjs`** выкачивает всё. Cross-origin + canvas `drawImage` + `getImageData` без прокси недоступно (canvas taint/CORS).
 
 ---
 
 ## Десктоп-функции (только Electron)
 
-Один экземпляр (`requestSingleInstanceLock`), `second-instance`, `autoHideMenuBar`, `F12`/`Ctrl+Shift+I` DevTools, `will-navigate`, `setWindowOpenHandler`, `leonida://atlas`, локальный мост трекера, `shell.openExternal`, `contextIsolation`, `sandbox`, `nodeIntegration=false`, отладочные логи `app_runtime.log`, `startup_debug.log`, `remote_play_debug.log`, `readMissingDetailTile`, `www.gtabase.com`, `python`, `PYTHONIOENCODING`, `PYTHONUTF8`, `net.fetch`, `app.getPath('userData')`, `custom-pins`, `backup-media`, `detail-tiles`, `map.txt`, `/maps`, `__custom_pins`, `__client_log`, `ps5`, `remote play`, `registerBackupHandlers`, `ipcMain`, `ipcRenderer` через `preload.cjs`.
+Один экземпляр (`requestSingleInstanceLock`), `second-instance`, `autoHideMenuBar`, `F12`/`Ctrl+Shift+I` DevTools, `will-navigate`, `setWindowOpenHandler`, `leonida://atlas`, локальный мост трекера, `shell.openExternal`, `contextIsolation`, `sandbox`, `nodeIntegration=false`, отладочные логи `app_runtime.log`, `startup_debug.log`, `remote_play_debug.log`, `readMissingDetailTile`, `python`, `PYTHONIOENCODING`, `PYTHONUTF8`, `net.fetch`, `app.getPath('userData')`, `custom-pins`, `backup-media`, `detail-tiles`, `map.txt`, `/maps`, `__custom_pins`, `__client_log`, `ps5`, `remote play`, `registerBackupHandlers`, `ipcMain`, `ipcRenderer` через `preload.cjs`.
 
 ---
 
@@ -165,4 +165,4 @@ cat GTA.6.Map.7z.001 GTA.6.Map.7z.002 > "GTA 6 Map.7z"
 
 ## Лицензии
 
-Используются иконки/данные сторонних источников; сохраняйте сопровождающие лицензии (`public/reference-map/editor-icons/APACHE-2.0.txt`, `FERREIRA-LICENSE.txt`, `SOURCES.txt`, `LICENSE*`, `www.gtabase.com`, `rockstargames`, `playstation`, `Ferreira`, `GTABase`, `CollectPin`, `MapGenie`). Grand Theft Auto VI, Rockstar Games, PlayStation, PSN, PS5, PS Remote Play — товарные знаки соответствующих правообладателей.
+Используются иконки/данные сторонних источников; сохраняйте сопровождающие лицензии (`public/reference-map/editor-icons/APACHE-2.0.txt`, `FERREIRA-LICENSE.txt`, `SOURCES.txt`, `LICENSE*`, `rockstargames`, `playstation`, `Ferreira`, `GTABase`, `CollectPin`, `MapGenie`). Grand Theft Auto VI, Rockstar Games, PlayStation, PSN, PS5, PS Remote Play — товарные знаки соответствующих правообладателей.
