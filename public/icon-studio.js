@@ -149,6 +149,11 @@ export function createIconStudio(host, onChange = () => {}) {
           <div class="is-rgb">${['R','G','B'].map((label,index) => `<label>${label}<input type="number" min="0" max="255" step="1" aria-label="${['Красный','Зелёный','Синий'][index]}"></label>`).join('')}</div>
           <div class="is-effects">
             <button type="button" class="is-btn" data-command="smart-fill">Умная заливка</button>
+            <div class="is-fill-modes" role="group" aria-label="Цвета для умной заливки">
+              <label title="Перекрасить все цвета с сохранением светлоты"><input type="checkbox" value="all" checked>Все</label>
+              <label title="Заменить белые и почти белые пиксели цветом палитры"><input type="checkbox" value="white">Белый</label>
+              <label title="Заменить чёрные и почти чёрные пиксели цветом палитры"><input type="checkbox" value="black">Чёрный</label>
+            </div>
             <button type="button" class="is-btn" data-command="outline" title="Добавить внешний контур ко всему активному слою цветом палитры">Обводка</button>
             <select aria-label="Толщина обводки" title="Толщина обводки в пикселях"></select>
           </div>
@@ -165,6 +170,12 @@ export function createIconStudio(host, onChange = () => {}) {
   const palette = createPalette($('.is-palette'))
   const strokeWidth = $('.is-effects select')
   const smartFill = $('[data-command="smart-fill"]')
+  const fillChecks = [...host.querySelectorAll('.is-fill-modes input')]
+  for (const check of fillChecks) {
+    check.onchange = () => {
+      if (!fillChecks.some(input => input.checked)) check.checked = true
+    }
+  }
   const stroke = $('[data-command="outline"]')
   for (let n = 1; n <= 8; n++) strokeWidth.add(new Option(n + ' px', n))
   for (const button of [smartFill, stroke]) {
@@ -238,7 +249,10 @@ export function createIconStudio(host, onChange = () => {}) {
     menuItems.set(id, item)
     menu.append(item)
   }
-  const toolOptions = () => ({size: Number(size.value), tolerance: Number(tolerance.value), color: palette.value, filled: filled.checked})
+  const toolOptions = () => ({
+    size: Number(size.value), tolerance: Number(tolerance.value), color: palette.value, filled: filled.checked,
+    fillModes: Object.fromEntries(fillChecks.map(input => [input.value, input.checked])),
+  })
   doc = createIconDocument(canvas, () => { if (ready) { refresh(); onChange(doc) } })
   tools = createPaintTools({
     canvas, overlay: $('.is-overlay'), getContext: () => doc.active.canvas.getContext('2d'), canEdit: canPaint,

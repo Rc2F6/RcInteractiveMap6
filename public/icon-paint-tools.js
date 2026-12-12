@@ -53,13 +53,22 @@ function sourceOver(target, to, source, from) {
 }
 
 // Match the Color blend mode: keep luminosity and reduce chroma only at gamut limits.
-function recolor(pixels, mask, color) {
+function recolor(pixels, mask, color, modes = {all: true}) {
   const luminosity = (rgb, i) => 0.3 * rgb[i] + 0.59 * rgb[i + 1] + 0.11 * rgb[i + 2]
   const target = luminosity(color, 0)
   const offsets = color.slice(0, 3).map(channel => channel - target)
   const low = Math.min(...offsets), high = Math.max(...offsets)
   for (let i = 0; i < pixels.length; i += 4) {
     if (!pixels[i + 3] || (mask && !mask[i / 4])) continue
+    // Classify the original RGB independently of alpha, including antialiased edges.
+    const min = Math.min(pixels[i], pixels[i + 1], pixels[i + 2])
+    const max = Math.max(pixels[i], pixels[i + 1], pixels[i + 2])
+    const neutral = max - min <= 16
+    if (neutral && ((modes.white && min >= 224) || (modes.black && max <= 31))) {
+      for (let c = 0; c < 3; c++) pixels[i + c] = color[c]
+      continue
+    }
+    if (!modes.all) continue
     const light = luminosity(pixels, i)
     let scale = 1
     if (light + low < 0) scale = light / -low
@@ -385,7 +394,7 @@ export function createPaintTools({
     let nextSelection = selection
     switch (id) {
       case 'smart-fill':
-        recolor(output.data, selection, options().rgba)
+        recolor(output.data, selection, options().rgba, getOptions().fillModes)
         break
       case 'outline':
         strokeLayer(original, output, options().rgba, radius)
