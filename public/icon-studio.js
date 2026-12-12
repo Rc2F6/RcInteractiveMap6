@@ -116,79 +116,142 @@ const toolList = [
   ['line','Линия','L'], ['rect','Прямоугольник','U'], ['ellipse','Эллипс','O'],
 ]
 const commands = [
-  ['scale','Изменить размер…','Ctrl+T'],
+  ['scale','Трансформировать','Ctrl+T'],
   ['select-all','Выделить всё','Ctrl+A'], ['deselect','Снять выделение','Ctrl+D'],
   ['copy','Копировать','Ctrl+C'], ['cut','Вырезать','Ctrl+X'], ['paste','Вставить','Ctrl+V'], ['delete','Очистить пиксели','Del'],
   ['flip-x','Отразить по горизонтали'], ['flip-y','Отразить по вертикали'],
   ['rotate-left','Повернуть на 90° влево'], ['rotate-right','Повернуть на 90° вправо'],
 ]
 
-function showScaleDialog(tools, doc) {
-  const transform = tools.beginScale()
-  if (!transform) return
-  const dialog = document.createElement('dialog')
-  dialog.className = 'icon-scale'
-  dialog.innerHTML = `
-    <form>
-      <h3>Размер ${tools.hasSelection() ? 'выделения' : 'слоя'}</h3>
-      <canvas width="32" height="32" aria-label="Предпросмотр"></canvas>
-      <div class="scale-info"><output></output><label><input type="number" min="1" max="3200" value="100" required aria-label="Масштаб в процентах"> %</label></div>
-      <input type="range" min="1" max="400" value="100" aria-label="Масштаб">
-      <p>Перетащите рисунок для перемещения.</p>
-      <div class="scale-actions"><button type="button">Отмена</button><button type="submit">Применить</button></div>
-    </form>`
-  const preview = dialog.querySelector('canvas')
-  const buffer = preview.cloneNode()
-  const number = dialog.querySelector('[type=number]')
-  const slider = dialog.querySelector('[type=range]')
-  const hint = dialog.querySelector('p')
-  const apply = dialog.querySelector('[type=submit]')
-  let dx = 0, dy = 0, drag
-  function update() {
-    apply.disabled = !number.validity.valid
-    if (apply.disabled) return
-    const ratio = number.valueAsNumber / 100
-    const w = Math.max(1, Math.round(transform.width * ratio))
-    const h = Math.max(1, Math.round(transform.height * ratio))
-    const {output, visible, clipped} = transform.resize(w, h, dx, dy)
-    buffer.getContext('2d').putImageData(output, 0, 0)
-    doc.composite(preview.getContext('2d'), buffer)
-    dialog.querySelector('output').textContent = w + ' × ' + h + ' px'
-    hint.textContent = clipped ? 'За краями холста рисунок обрежется.' : 'Перетащите рисунок для перемещения.'
-    hint.classList.toggle('clipped', clipped)
-    apply.disabled = !visible
-    if (!visible) hint.textContent = 'Рисунок исчезнет. Измените размер или положение.'
+function transformOnCanvas(host, tools, doc, done) {
+  const edit = tools.beginScale()
+  if (!edit) return
+  const board = host.querySelector('.is-board')
+  const canvas = board.querySelector('.is-image')
+  const overlay = board.querySelector('.is-overlay')
+  const buffer = canvas.cloneNode()
+  const panel = document.createElement('div')
+  panel.className = 'is-transform'
+  panel.innerHTML = `
+    <label>Размер <input type="number" min="1" max="3200" step="any" value="100" aria-label="Масштаб в процентах"> %</label>
+    <label>Угол <input type="number" step="any" value="0" aria-label="Угол поворота"> °</label>
+    <output></output>
+    <button class="is-btn" type="button" title="Отмена (Esc)">Отмена</button>
+    <button class="is-btn" type="button" title="Применить (Enter)">Применить</button>`
+  const [percent, angle] = panel.querySelectorAll('input')
+  const [cancel, apply] = panel.querySelectorAll('button')
+  const frame = document.createElement('div')
+  frame.className = 'is-transform-frame'
+  for (const [x,y] of [[-1,-1],[1,-1],[-1,1],[1,1]]) {
+    const handle = document.createElement('span')
+    handle.dataset.x = x
+    handle.dataset.y = y
+    handle.style.left = x < 0 ? '0' : '100%'
+    handle.style.top = y < 0 ? '0' : '100%'
+    handle.style.cursor = x === y ? 'nwse-resize' : 'nesw-resize'
+    handle.title = 'Потяните для изменения размера'
+    frame.append(handle)
   }
-  slider.oninput = () => { number.value = slider.value; update() }
-  number.oninput = () => {
-    slider.max = Math.max(400, Math.min(3200, Number(number.value) || 0))
-    slider.value = number.value
-    update()
+  const rotation = document.createElement('span')
+  rotation.className = 'is-rotate'
+  rotation.title = 'Поворот · Shift — шаг 15°'
+  frame.append(rotation)
+  const top = host.querySelector('.is-top')
+  const blocked = host.closest('dialog').querySelectorAll('.is-inspector,.is-rail,.work-library,.work-header,.work-footer')
+  for (const node of blocked) node.inert = true
+  top.hidden = overlay.hidden = true
+  top.after(panel)
+  board.append(frame)
+  board.classList.add('transforming')
+  let cx = edit.x + edit.width / 2, cy = edit.y + edit.height / 2
+  let w = edit.width, h = edit.height, degrees = 0, drag
+  function draw() {
+    const result = edit.resize(w, h, cx, cy, degrees)
+    buffer.getContext('2d').putImageData(result.output, 0, 0)
+    doc.composite(canvas.getContext('2d'), buffer)
+    const preview = host.querySelector('.is-native-preview canvas').getContext('2d')
+    preview.clearRect(0,0,32,32)
+    preview.drawImage(canvas,0,0)
+    Object.assign(frame.style, {
+      left: cx / 32 * 100 + '%', top: cy / 32 * 100 + '%',
+      width: w / 32 * 100 + '%', height: h / 32 * 100 + '%',
+      transform: 'translate(-50%,-50%) rotate(' + degrees + 'deg)',
+    })
+    rotation.classList.toggle('inside', cy - Math.cos(degrees * Math.PI / 180) * h / 2 < 3)
+    const info = panel.querySelector('output')
+    info.textContent = !result.visible ? 'Вне кадра' : w + ' × ' + h + (result.clipped ? ' · обрезка' : '')
+    info.classList.toggle('clipped', result.clipped || !result.visible)
+    apply.disabled = !result.visible || !percent.value || !angle.value || !percent.validity.valid || !angle.validity.valid
   }
-  preview.onpointerdown = e => {
-    if (e.button !== 0 || !e.isPrimary) return
-    drag = {x:e.clientX, y:e.clientY, dx, dy}
-    preview.setPointerCapture(e.pointerId)
+  function setSize(value) {
+    w = Math.max(1, Math.round(edit.width * value / 100))
+    h = Math.max(1, Math.round(edit.height * value / 100))
   }
-  preview.onpointermove = e => {
-    if (!drag || !preview.hasPointerCapture(e.pointerId)) return
-    dx = drag.dx + Math.round((e.clientX - drag.x) * 32 / preview.clientWidth)
-    dy = drag.dy + Math.round((e.clientY - drag.y) * 32 / preview.clientHeight)
-    update()
+  percent.oninput = () => {
+    if (percent.value && percent.validity.valid) setSize(percent.valueAsNumber)
+    draw()
   }
-  preview.onlostpointercapture = () => { drag = null }
-  dialog.querySelector('[type=button]').onclick = () => dialog.close()
-  dialog.querySelector('form').onsubmit = e => {
+  angle.oninput = () => {
+    if (angle.value && angle.validity.valid) degrees = angle.valueAsNumber % 360
+    draw()
+  }
+  function point(e) {
+    const box = board.getBoundingClientRect()
+    return {x: (e.clientX - box.left) * 32 / box.width, y: (e.clientY - box.top) * 32 / box.height}
+  }
+  frame.onpointerdown = e => {
+    if (e.button !== 0 || drag) return
     e.preventDefault()
-    if (apply.disabled) return
-    transform.apply()
-    dialog.close()
+    frame.setPointerCapture(e.pointerId)
+    const p = point(e)
+    const x = Number(e.target.dataset.x), y = Number(e.target.dataset.y)
+    const r = degrees * Math.PI / 180
+    const vx = x * edit.width * Math.cos(r) - y * edit.height * Math.sin(r)
+    const vy = x * edit.width * Math.sin(r) + y * edit.height * Math.cos(r)
+    drag = {p, cx, cy, degrees, id:e.pointerId, rotate:e.target === rotation, vx, vy,
+      ratio: Number(percent.value) / 100, start:Math.atan2(p.y - cy, p.x - cx)}
   }
-  dialog.onclose = () => dialog.remove()
-  document.body.append(dialog)
-  update()
-  dialog.showModal()
-  number.select()
+  frame.onpointermove = e => {
+    if (drag?.id !== e.pointerId) return
+    const p = point(e)
+    const dx = p.x - drag.p.x, dy = p.y - drag.p.y
+    const {vx, vy} = drag
+    if (drag.rotate) {
+      const delta = Math.atan2(p.y - cy, p.x - cx) - drag.start
+      const step = e.shiftKey ? 15 : 0.1
+      degrees = Math.round((drag.degrees + delta * 180 / Math.PI) / step) * step
+      degrees = Number((((degrees + 540) % 360) - 180).toFixed(1))
+      angle.value = degrees
+    } else if (vx || vy) {
+      const ratio = Math.max(0.01, Math.min(32, drag.ratio + (dx * vx + dy * vy) / (vx * vx + vy * vy)))
+      percent.value = Number((ratio * 100).toFixed(2))
+      setSize(ratio * 100)
+      cx = drag.cx + (ratio - drag.ratio) * vx / 2
+      cy = drag.cy + (ratio - drag.ratio) * vy / 2
+    } else {
+      cx = drag.cx + Math.round(dx)
+      cy = drag.cy + Math.round(dy)
+    }
+    draw()
+  }
+  frame.onlostpointercapture = () => { drag = null }
+  function finish(accept) {
+    if (accept && apply.disabled) return
+    panel.remove()
+    frame.remove()
+    board.classList.remove('transforming')
+    top.hidden = overlay.hidden = false
+    for (const node of blocked) node.inert = false
+    if (accept) edit.apply()
+    doc.render()
+    done()
+    canvas.focus({preventScroll:true})
+  }
+  cancel.onclick = () => finish(false)
+  apply.onclick = () => finish(true)
+  draw()
+  apply.focus({preventScroll:true})
+  return {finish}
 }
 
 export function createIconStudio(host, onChange = () => {}) {
@@ -258,7 +321,7 @@ export function createIconStudio(host, onChange = () => {}) {
   const edit = $('.is-edit'), menu = $('.is-edit-menu'), editToggle = $('.is-edit-toggle')
   const dialog = host.closest('dialog') || host
   const layerRows = new Map(), buttons = new Map(), menuItems = new Map()
-  let doc, tools, enabled = false, currentTool = 'paint', activeRowId
+  let doc, tools, transform, enabled = false, currentTool = 'paint', activeRowId
   let ready = false, zoom = null, displayedZoom = 1, grid = false, draggedLayerId = null
   const canPaint = () => Boolean(enabled && doc?.active?.visible && !doc.active.locked)
   const beforeLayerAction = callback => () => {
@@ -317,7 +380,7 @@ export function createIconStudio(host, onChange = () => {}) {
     item.onclick = () => {
       toggleMenu(false)
       canvas.focus({preventScroll:true})
-      if (id === 'scale') showScaleDialog(tools, doc)
+      if (id === 'scale') transform = transformOnCanvas(host, tools, doc, () => { transform = null })
       else tools.command(id)
     }
     menuItems.set(id, item)
@@ -548,6 +611,16 @@ export function createIconStudio(host, onChange = () => {}) {
   }
   function keydown(event) {
     if (!enabled || event.defaultPrevented || event.isComposing || event.target.closest('dialog') !== dialog) return
+    if (transform) {
+      if (event.key === 'Enter' || event.key === 'Escape') {
+        event.preventDefault()
+        transform.finish(event.key === 'Enter')
+      } else if ((event.ctrlKey || event.metaKey) && ['KeyS','KeyT'].includes(event.code)) {
+        event.preventDefault()
+      }
+      event.stopImmediatePropagation()
+      return
+    }
     if (event.target.closest('input,textarea,select,[contenteditable="true"]')) return
     const mod = event.ctrlKey || event.metaKey
     let action

@@ -7,6 +7,7 @@ import {dirname, extname, join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {promisify} from 'node:util'
 import {registerBackupHandlers} from './atlas-backup.mjs'
+import {downloadUpdate, findUpdate} from './atlas-update.mjs'
 import {discover} from './discovery.mjs'
 import { appendFileSync } from 'node:fs'
 const runtimeLogFile = join(process.cwd(), 'app_runtime.log')
@@ -72,6 +73,7 @@ async function listRelevantProcesses() {
 }
 
 const assets = new Map([
+  ['/initial-map.json', 'initial-map.json'],
   ['/reference-map.js', 'reference-map.js'],
   ['/reference-map/atlas.json', 'reference-map/atlas.json'],
   ['/reference-map/ui.json', 'reference-map/ui.json'],
@@ -571,6 +573,32 @@ if (!app.requestSingleInstanceLock()) {
     window?.focus()
   })
   app.whenReady().then(async () => {
+    if (process.platform === 'win32') {
+      const root = join(process.env.LOCALAPPDATA || app.getPath('userData'), 'RcInteractiveMap6', 'versions')
+      const version = app.getVersion()
+      const update = await findUpdate(root, version)
+      if (update) {
+        app.relaunch(update)
+        app.quit()
+        return
+      }
+      let status = 'Проверка обновлений…'
+      const report = message => { status = message }
+      ipcMain.handle('update:status', () => 'v' + version + ' · ' + status)
+      let busy = false
+      async function check() {
+        if (busy) return
+        busy = true
+        try {
+          report(await downloadUpdate(root, version, (url, options) => net.fetch(url, options), report))
+        } catch (error) {
+          report('Обновление недоступно. Повторим проверку позже.')
+          writeRuntimeLog('UPDATE_ERROR', String(error))
+        } finally { busy = false }
+      }
+      void check()
+      setInterval(() => void check(), 6 * 3600000).unref()
+    }
     await writeRpLog('Приложение Electron запущено.')
     startTrackerBridge()
     registerHandlers()

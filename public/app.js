@@ -489,6 +489,18 @@ function updateSidebar(collapsed) {
 }
 
 function initBackupUI() {
+  if (window.atlas?.updateStatus) {
+    const status = get('update-status')
+    const refreshUpdate = async () => {
+      if (get('tab-settings').hidden) return
+      try {
+        status.textContent = await window.atlas.updateStatus()
+        status.hidden = false
+      } catch { status.hidden = true }
+    }
+    get('settings-tab').addEventListener('click', () => queueMicrotask(refreshUpdate))
+    setInterval(refreshUpdate, 2000)
+  }
   get('edit-icons').onclick = openIconWorkshop
   const save = get('backup-save')
   const load = get('backup-load')
@@ -2299,10 +2311,39 @@ new ResizeObserver(() => {
   }
 }).observe(canvas)
 
+async function initializeMapProfile() {
+  if (storageGet('leonida.selected-map') !== null || storageGet('leonida.backup-imported')) return
+  if (Object.keys(localStorage).some(key => key.startsWith('leonida.'))) return
+  if ((await window.atlas?.loadCustomPins?.())?.length) return
+  const response = await fetch('./initial-map.json')
+  if (!response.ok) throw new Error('Initial map unavailable')
+  const data = await response.json()
+  if (data.version !== 1 || !Array.isArray(data.markers) || !Array.isArray(data.progress)) return
+  // Check and seed both stores in a single transaction, even if two tabs start together.
+  let created = false
+  await mapDatabase(['markers', 'progress'], 'readwrite', transaction => {
+    const markers = transaction.objectStore('markers')
+    const progress = transaction.objectStore('progress')
+    const markerCount = markers.count()
+    const progressCount = progress.count()
+    progressCount.onsuccess = () => {
+      if (markerCount.result || progressCount.result) return
+      for (const record of data.markers) markers.put(record)
+      for (const [key, value] of data.progress) progress.put(value, key)
+      created = true
+    }
+  })
+  if (created) {
+    for (const [key, value] of data.progress) storageSet(key, JSON.stringify(value))
+    for (const [key, value] of data.local) storageSet(key, value)
+  }
+}
+
 let autoBackup
 try {
   autoBackup = await window.atlas?.readAutoBackup?.()
   if (autoBackup) await applyBackup(autoBackup)
+  else await initializeMapProfile()
 } catch (error) {
   debugLog('BACKUP_RESTORE_ERROR', {message: String(error)})
 }

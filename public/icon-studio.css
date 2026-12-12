@@ -1,14 +1,16 @@
-.icon-scale {width:min(360px,94vw);background:#29242d;border-color:#66576a}
-.icon-scale form {display:grid;gap:10px}
-.icon-scale h3,.icon-scale p {margin:0}
-.icon-scale p {color:#cfc2d5;font-size:12px}
-.icon-scale p.clipped {color:#ffd096}
-.icon-scale canvas {width:min(100%,52vh);height:auto;aspect-ratio:1;margin:auto;image-rendering:pixelated;cursor:move;background:repeating-conic-gradient(#5c5661 0 25%,#4a454f 0 50%) 0 0/16px 16px}
-.icon-scale input[type=range] {width:100%;margin:0;accent-color:#f3bfd6}
-.icon-scale input[type=number] {width:76px;padding:5px;border:1px solid #66576a;background:#201c24;border-radius:5px}
-.scale-info,.scale-actions {display:flex;align-items:center;justify-content:space-between}
-.icon-scale .scale-actions button[type=submit] {color:#31212b;background:#f3bfd6}
-.icon-scale .scale-actions button:disabled {opacity:.4}
+.is-transform {display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 9px;min-height:42px;background:#302a34;border-bottom:1px solid var(--is-edge);font-size:12px}
+.is-transform input {width:64px}
+.is-transform output {margin-right:auto;color:var(--is-muted)}
+.is-transform output.clipped {color:#ffca92}
+.icon-studio .is-transform button {padding-inline:7px!important}
+.icon-studio .is-transform button:last-child {color:#291d25!important;background:var(--is-active)!important}
+.is-board.transforming .is-image {pointer-events:none}
+.is-transform-frame {position:absolute;z-index:4;outline:1px solid white;box-shadow:0 0 0 2px #26212c;cursor:move;touch-action:none;user-select:none}
+.is-transform-frame span {position:absolute;transform:translate(-50%,-50%);background:white;border:1px solid #21172a;width:10px;height:10px;border-radius:2px}
+.is-transform-frame .is-rotate {top:-19px;left:50%;border-radius:50%;width:13px;height:13px;background:#ffc2d0;cursor:grab}
+.is-transform-frame .is-rotate::after {content:'';position:absolute;top:100%;left:5px;height:13px;border-left:1px solid white;box-shadow:1px 0 #21172a}
+.is-transform-frame .is-rotate.inside {top:19px;transform:translate(-50%,-50%) rotate(180deg)}
+.is-transform-frame .is-rotate:active {cursor:grabbing}
 .is-edit-menu {max-height:calc(100dvh - 180px);overflow:auto}
 .icon-studio {
   --is-edge:#433b49;

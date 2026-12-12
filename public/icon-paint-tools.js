@@ -390,17 +390,21 @@ export function createPaintTools({
     const output = read(ctx)
     const scaledMask = new Uint8Array(area)
     // Sample from the initial pixels on every preview, preserving sharp pixel edges.
-    function resize(w, h, dx, dy) {
+    function resize(w, h, cx, cy, degrees) {
       output.data.set(original.data)
       clearMasked(output, mask)
       scaledMask.fill(0)
       let visible = false
-      const left = part.x + Math.round((part.w - w) / 2) + dx
-      const top = part.y + Math.round((part.h - h) / 2) + dy
-      for (let y = Math.max(0, top); y < Math.min(height, top + h); y++) {
-        const sy = Math.floor((y - top + 0.5) * part.h / h)
-        for (let x = Math.max(0, left); x < Math.min(width, left + w); x++) {
-          const sx = Math.floor((x - left + 0.5) * part.w / w)
+      const radians = degrees * Math.PI / 180
+      const cos = Math.cos(radians), sin = Math.sin(radians)
+      const halfX = (Math.abs(cos) * w + Math.abs(sin) * h) / 2
+      const halfY = (Math.abs(sin) * w + Math.abs(cos) * h) / 2
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const dx = x + 0.5 - cx, dy = y + 0.5 - cy
+          const sx = Math.floor(((dx * cos + dy * sin) / w + 0.5) * part.w + 1e-9)
+          const sy = Math.floor(((dy * cos - dx * sin) / h + 0.5) * part.h + 1e-9)
+          if (sx < 0 || sx >= part.w || sy < 0 || sy >= part.h) continue
           const from = sy * part.w + sx
           if (!part.footprint[from]) continue
           const to = y * width + x
@@ -409,10 +413,11 @@ export function createPaintTools({
           scaledMask[to] = 1
         }
       }
-      return {output, visible, clipped: left < 0 || top < 0 || left + w > width || top + h > height}
+      const clipped = halfX > Math.min(cx, width - cx) + 1e-8 || halfY > Math.min(cy, height - cy) + 1e-8
+      return {output, visible, clipped}
     }
     return {
-      width: part.w, height: part.h, resize,
+      width: part.w, height: part.h, x: part.x, y: part.y, resize,
       apply() {
         commit(ctx, original, output)
         if (selection) setSelection(scaledMask)
