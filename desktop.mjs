@@ -80,7 +80,13 @@ const assets = new Map([
   ['/reference-map/heatmaps.json', 'reference-map/heatmaps.json'],
   ['/', 'index.html'],
   ['/app.js', 'app.js'],
+  ['/icon-workshop.js', 'icon-workshop.js'],
+  ['/icon-studio.js', 'icon-studio.js'],
+  ['/icon-document.js', 'icon-document.js'],
+  ['/icon-paint-tools.js', 'icon-paint-tools.js'],
+  ['/icon-flood.js', 'icon-flood.js'],
   ['/style.css', 'style.css'],
+  ['/icon-studio.css', 'icon-studio.css'],
   ['/leonida.jpg', 'leonida.jpg'],
 ])
 const mimeTypes = {
