@@ -279,6 +279,12 @@ export function createPaintTools({
     }
     if (g.last && g.last.x === end.x && g.last.y === end.y) return
     if (g.tool === 'select') {
+      if (g.mode === 'replace' && g.mask && !g.mask[g.start.y * width + g.start.x] &&
+          end.x === g.start.x && end.y === g.start.y) {
+        setSelection(null)
+        g.last = end
+        return
+      }
       const region = new Uint8Array(area)
       eachPixel(dragBounds(g.start, end), (x, y) => {
         if (inside(x, y)) region[y * width + x] = 1

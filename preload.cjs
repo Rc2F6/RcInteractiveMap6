@@ -2,6 +2,7 @@ const {contextBridge, ipcRenderer} = require('electron')
 
 contextBridge.exposeInMainWorld('atlas', {
   updateStatus: () => ipcRenderer.invoke('update:status'),
+  checkUpdates: () => ipcRenderer.invoke('update:check'),
   discover: () => ipcRenderer.invoke('ps5:discover'),
   launchRemotePlay: () => ipcRenderer.invoke('ps5:launchRemotePlay'),
   toggleTracker: () => ipcRenderer.invoke('ps5:toggleTracker'),

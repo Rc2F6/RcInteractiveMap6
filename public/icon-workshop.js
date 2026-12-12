@@ -1,4 +1,5 @@
 import {createIconStudio} from './icon-studio.js'
+import {orderPreview} from './order-preview.js'
 
 const paths = {
   layers: 'm3 8 9-5 9 5-9 5z M3 12l9 5 9-5 M3 16l9 5 9-5',
@@ -232,6 +233,7 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
     for (const [id, name] of [['', 'Все наборы'], ...sets]) {
       const row = document.createElement('div')
       row.className = 'work-set-row'
+      row.dataset.setId = id
       const choose = document.createElement('button')
       choose.type = 'button'
       choose.textContent = name
@@ -258,8 +260,11 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
         }
         const grip = row.querySelector('[data-grip]')
         grip.draggable = true
-        grip.ondragstart = e => { dragging = {set: id}; e.dataTransfer.setData('text/plain', id) }
-        grip.ondragend = () => { dragging = null }
+        grip.ondragstart = e => {
+          dragging = {set:id, preview:orderPreview(setList, [row])}
+          e.dataTransfer.setData('text/plain', id)
+        }
+        grip.ondragend = () => { dragging?.preview.finish(); dragging = null }
         grip.onkeydown = e => {
           if (!['ArrowUp', 'ArrowDown'].includes(e.key)) return
           e.preventDefault()
@@ -267,12 +272,18 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
           const next = sets[sets.findIndex(([key]) => key === id) + delta]
           if (next) reorderSet(id, next[0], delta > 0)
         }
-        row.ondragover = e => { if (dragging?.set) e.preventDefault() }
-        row.ondrop = e => {
-          if (!dragging?.set || dragging.set === id) return
+        row.ondragover = e => {
+          if (!dragging?.set) return
           e.preventDefault()
-          reorderSet(dragging.set, id, e.clientY > row.getBoundingClientRect().top + row.offsetHeight / 2)
+          dragging.preview.move(row, e.clientY > row.getBoundingClientRect().top + row.offsetHeight / 2)
+        }
+        row.ondrop = e => {
+          if (!dragging?.set) return
+          e.preventDefault()
+          workshop.setOrder = dragging.preview.finish().map(item => item.dataset.setId).filter(Boolean)
           dragging = null
+          renderSets()
+          void write()
         }
       }
       setList.append(row)
@@ -348,6 +359,9 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
   gallery.ondragover = e => {
     if (!dragging?.keys) return
     e.preventDefault()
+    const target = e.target.closest('[data-icon-key]')
+    if (target) dragging.preview.move(target, e.clientX > target.getBoundingClientRect().left + target.offsetWidth / 2)
+    else if (e.clientY >= grid.getBoundingClientRect().bottom) dragging.preview.move(null)
     const bounds = gallery.getBoundingClientRect()
     const direction = e.clientY < bounds.top + 32 ? -1 : e.clientY > bounds.bottom - 32 ? 1 : 0
     if (direction === scrollDirection) return
@@ -364,7 +378,8 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
     const id = e.target.closest('[data-icon-key]')?.dataset.iconKey
     if (!id) return
     if (!selection.has(id)) selection = new Set([id])
-    dragging = {keys: orderedIcons().map(item => item.key).filter(id => selection.has(id))}
+    const moving = [...grid.children].filter(row => selection.has(row.dataset.iconKey))
+    dragging = {keys: moving.map(row => row.dataset.iconKey), preview:orderPreview(grid, moving)}
     e.dataTransfer.setData('text/plain', id)
     e.dataTransfer.effectAllowed = 'move'
     selectRows()
@@ -373,17 +388,16 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
     if (!dragging?.keys) return
     e.preventDefault()
     stopScroll()
-    const row = e.target.closest('[data-icon-key]'), target = row?.dataset.iconKey
-    if (target && dragging.keys.includes(target)) return
-    const order = orderedIcons().map(item => item.key).filter(id => !selection.has(id))
-    const after = row && e.clientX > row.getBoundingClientRect().left + row.offsetWidth / 2
-    order.splice(target ? order.indexOf(target) + Number(after) : order.length, 0, ...dragging.keys)
+    const visible = dragging.preview.finish().map(row => row.dataset.iconKey)
+    const shown = new Set(visible)
+    let i = 0
+    const order = orderedIcons().map(item => shown.has(item.key) ? visible[i++] : item.key)
     ;(workshop.iconOrder ||= {})[set || 'all'] = order
     dragging = null
     renderGallery()
     void write()
   }
-  grid.ondragend = () => { dragging = null; stopScroll() }
+  grid.ondragend = () => { dragging?.preview.finish(); dragging = null; stopScroll() }
   search.oninput = renderGallery
 
   function createIcon(name, image, duplicate) {

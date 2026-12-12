@@ -488,9 +488,66 @@ function updateSidebar(collapsed) {
   button.setAttribute('aria-label', collapsed ? backupText().expand : backupText().collapse)
 }
 
-function initBackupUI() {
+function initAppearance() {
+  const choices = [
+    ['pink', 'Розовая', 'Pink', 332], ['violet', 'Фиолетовая', 'Violet', 264],
+    ['blue', 'Синяя', 'Blue', 211], ['teal', 'Бирюзовая', 'Teal', 174],
+    ['green', 'Зелёная', 'Green', 138], ['amber', 'Янтарная', 'Amber', 33],
+  ]
+  const list = get('theme-colors')
+  const toggle = get('theme-toggle')
+  function select(id) {
+    const choice = choices.find(item => item[0] === id) || choices[0]
+    document.documentElement.dataset.theme = choice[0]
+    document.documentElement.style.setProperty('--theme-hue', choice[3])
+    for (const button of list.children) button.setAttribute('aria-pressed', String(button.dataset.theme === choice[0]))
+  }
+  for (const [id, ru, en, hue] of choices) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.dataset.theme = id
+    button.style.setProperty('--swatch', 'hsl(' + hue + ' 78% 72%)')
+    button.title = lang === 'ru' ? ru : en
+    button.setAttribute('aria-label', button.title)
+    button.onclick = () => {
+      select(id)
+      storageSet('leonida.theme', id)
+    }
+    list.append(button)
+  }
+  select(storageGet('leonida.theme'))
+  toggle.onclick = () => {
+    list.hidden = !list.hidden
+    toggle.setAttribute('aria-expanded', String(!list.hidden))
+  }
+}
+
+function initUpdateUI() {
+  const check = get('check-update')
+  const status = get('update-status')
+  check.onclick = async () => {
+    check.disabled = true
+    status.hidden = false
+    status.textContent = lang === 'ru' ? 'Проверка обновлений…' : 'Checking for updates…'
+    try {
+      if (window.atlas?.checkUpdates) {
+        await window.atlas.checkUpdates()
+        status.textContent = await window.atlas.updateStatus()
+      } else {
+        const response = await fetch('./', {cache:'no-store'})
+        if (!response.ok) throw new Error()
+        const version = page => page.querySelector('meta[name="atlas-version"]')?.content
+        const latest = version(new DOMParser().parseFromString(await response.text(), 'text/html'))
+        if (!latest) throw new Error()
+        status.textContent = latest === version(document)
+          ? (lang === 'ru' ? 'Установлена актуальная версия ' : 'Up to date · ') + latest
+          : (lang === 'ru' ? 'Обновите страницу для перехода на ' : 'Reload to use ') + latest
+      }
+    } catch {
+      status.textContent = lang === 'ru' ? 'Не удалось проверить обновления.' : 'Update check failed.'
+    } finally { check.disabled = false }
+  }
   if (window.atlas?.updateStatus) {
-    const status = get('update-status')
     const refreshUpdate = async () => {
       if (get('tab-settings').hidden) return
       try {
@@ -501,6 +558,11 @@ function initBackupUI() {
     get('settings-tab').addEventListener('click', () => queueMicrotask(refreshUpdate))
     setInterval(refreshUpdate, 2000)
   }
+}
+
+function initBackupUI() {
+  initAppearance()
+  initUpdateUI()
   get('edit-icons').onclick = openIconWorkshop
   const save = get('backup-save')
   const load = get('backup-load')
@@ -1280,6 +1342,77 @@ function filterVisibilityActions(slugs) {
   return actions
 }
 
+let categoryDrag
+
+async function transferCategory(source, target) {
+  await pendingPinWrite
+  const template = filterMarkerTemplates()[target]
+  const moved = currentPlaces().filter(p => filterCategoryOf(p) === source)
+  const affected = points.filter(p => filterCategoryOf(p) === source)
+  const pins = points.map(p => filterCategoryOf(p) === source
+    ? {...p, filterCategory:target, filterGroup:template?.filterGroup, filterSection:template?.filterSection}
+    : p)
+  // Commit built-in marker edits and personal pins together before updating the UI.
+  await mapDatabase(['markers','progress'], 'readwrite', tx => {
+    const store = tx.objectStore('markers')
+    for (const point of moved) {
+      const key = pointKey(point)
+      store.get(key).onsuccess = event => {
+        const previous = event.target.result
+        if (previous?.deleted) return
+        store.put({key, changes:{...previous?.changes, category:target}})
+      }
+    }
+    if (affected.length) tx.objectStore('progress').put(pins, storageKey())
+  })
+  for (const point of moved) Object.assign(point, {id:pointKey(point), category:target})
+  points.forEach((point,i) => { if (pins[i] !== point) Object.assign(point,pins[i]) })
+  activeCategories.add(target)
+  if (affected.length) await persistCustomPinsForever()
+  scheduleBackup()
+  renderCategories()
+  updateVisible()
+  if (activePoint) openPopup(activePoint)
+}
+
+function confirmCategoryTransfer(from, to) {
+  const source = from.dataset.category, target = to.dataset.category
+  const count = [...currentPlaces(), ...points].filter(p => filterCategoryOf(p) === source).length
+  if (!count || source === target) return
+  const dialog = document.createElement('dialog')
+  dialog.className = 'work-prompt'
+  dialog.innerHTML = '<h3></h3><p role="alert" hidden></p><div class="work-tools"><button>Нет</button><button>Да</button></div>'
+  const [no, yes] = dialog.querySelectorAll('button')
+  const names = [from,to].map(row => row.querySelector('.cat-name').textContent)
+  dialog.querySelector('h3').textContent = 'Перенести все метки (' + count + ') из «' + names[0] + '» в «' + names[1] + '»?'
+  no.onclick = () => dialog.close()
+  dialog.oncancel = event => { if (yes.disabled) event.preventDefault() }
+  yes.onclick = async () => {
+    yes.disabled = no.disabled = true
+    try {
+      await transferCategory(source, target)
+      dialog.close()
+    } catch {
+      const error = dialog.querySelector('p')
+      error.hidden = false
+      error.textContent = 'Не удалось перенести метки. Повторите попытку.'
+      yes.disabled = no.disabled = false
+    }
+  }
+  dialog.onclose = () => dialog.remove()
+  document.body.append(dialog)
+  dialog.showModal()
+  no.focus()
+}
+
+function isTransferZone(event, row) {
+  if (!categoryDrag || !row.dataset.category || row.dataset.category === categoryDrag.dataset.category) return false
+  const rect = row.getBoundingClientRect()
+  const x = (event.clientX - rect.left) / rect.width
+  const y = (event.clientY - rect.top) / rect.height
+  return x > .18 && x < .82 && y > .24 && y < .76
+}
+
 function makeFilterOrderable(parent, scope, entries) {
   if (!entries.length) return
   const orderKey = selectedMap + ':' + scope
@@ -1291,6 +1424,22 @@ function makeFilterOrderable(parent, scope, entries) {
   for (const entry of ranked) parent.append(entry.element)
   let dragged
   let originalChildren, committed = false
+  // A gap belongs to the nearest row edge, never to the transfer zone.
+  parent.ondragover = event => {
+    if (!dragged || event.target !== parent) return
+    let nearest, distance = Infinity
+    for (const {element} of ranked) {
+      const r = element.getBoundingClientRect()
+      if (!r.width || !r.height) continue
+      const d = Math.hypot(Math.max(0, r.left-event.clientX, event.clientX-r.right),
+        Math.max(0, r.top-event.clientY, event.clientY-r.bottom))
+      if (d < distance) { distance = d; nearest = element }
+    }
+    nearest?.ondragover(event)
+  }
+  parent.ondrop = event => {
+    if (dragged && event.target === parent) dragged.element.ondrop(event)
+  }
   const move = (entry, after) => {
     if (!dragged || dragged === entry) return
     const ids = ranked.map(item => item.id).filter(id => id !== dragged.id)
@@ -1304,13 +1453,16 @@ function makeFilterOrderable(parent, scope, entries) {
     const handle = document.createElement('button')
     handle.type = 'button'
     handle.className = 'link-btn filter-drag-handle'
-    handle.title = lang === 'ru' ? 'Перетащить выше или ниже' : 'Drag up or down'
+    handle.title = entry.element.dataset.category
+      ? 'К краю — изменить порядок, в центр категории — перенести метки'
+      : lang === 'ru' ? 'Перетащить выше или ниже' : 'Drag up or down'
     handle.setAttribute('aria-label', handle.title)
     handle.innerHTML = '<svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><path d="M1 1h4v4H1zm6 0h4v4H7zM1 7h4v4H1zm6 0h4v4H7zM1 13h4v4H1zm6 0h4v4H7z"/></svg>'
     handle.draggable = true
     handle.ondragstart = event => {
       event.stopPropagation()
       dragged = entry
+      categoryDrag = entry.element.dataset.category ? entry.element : null
       originalChildren = [...parent.children]
       committed = false
       entry.element.classList.add('filter-drag-preview')
@@ -1318,6 +1470,8 @@ function makeFilterOrderable(parent, scope, entries) {
       event.dataTransfer.effectAllowed = 'move'
     }
     handle.ondragend = () => {
+      categoryDrag = null
+      document.querySelectorAll('.transfer-target').forEach(row => row.classList.remove('transfer-target'))
       entry.element.classList.remove('filter-drag-preview')
       if (!committed && originalChildren) for (const child of originalChildren) parent.append(child)
       dragged = undefined
@@ -1331,7 +1485,18 @@ function makeFilterOrderable(parent, scope, entries) {
       if (next) { dragged = entry; move(next, event.key === 'ArrowDown'); dragged = undefined }
     }
     entry.target.append(handle)
+    entry.element.addEventListener('dragleave', event => {
+      if (!entry.element.contains(event.relatedTarget)) entry.element.classList.remove('transfer-target')
+    })
     entry.element.ondragover = event => {
+      const transfer = isTransferZone(event, entry.element)
+      entry.element.classList.toggle('transfer-target', transfer)
+      if (transfer) {
+        event.preventDefault()
+        event.stopPropagation()
+        event.dataTransfer.dropEffect = 'move'
+        return
+      }
       if (!dragged) return
       event.preventDefault()
       event.stopPropagation()
@@ -1340,17 +1505,28 @@ function makeFilterOrderable(parent, scope, entries) {
       const children = [...parent.children]
       const from = children.indexOf(dragged.element), to = children.indexOf(entry.element)
       const rect = entry.element.getBoundingClientRect()
-      const after = event.clientY > rect.top + rect.height / 2
+      const y = (event.clientY - rect.top) / rect.height
+      const after = categoryDrag && y > .24 && y < .76
+        ? event.clientX > rect.left + rect.width / 2 : y > .5
       if ((from < to && after) || (from > to && !after)) {
         parent.insertBefore(dragged.element, after ? entry.element.nextSibling : entry.element)
       }
     }
     entry.element.ondrop = event => {
+      if (isTransferZone(event, entry.element)) {
+        event.preventDefault()
+        event.stopPropagation()
+        entry.element.classList.remove('transfer-target')
+        confirmCategoryTransfer(categoryDrag, entry.element)
+        categoryDrag = null
+        return
+      }
       if (!dragged) return
       event.preventDefault()
       event.stopPropagation()
       const ids = [...parent.children].map(child => entries.find(item => item.element === child)?.id).filter(id => id !== undefined)
       committed = true
+      categoryDrag = null
       dragged.element.classList.remove('filter-drag-preview')
       iconWorkshop.filterOrders ||= {}
       iconWorkshop.filterOrders[orderKey] = ids
@@ -1537,7 +1713,8 @@ function arrangeFilterSections(container) {
         categories.get(slug).count++
       }
       for (const [slug, {marker, count}] of categories) {
-        const row = categoryRow(slug, localizedCategory(slug), count, renderIconSwatch(pinIcon(marker), 18))
+        const total = count + currentPlaces().filter(p => filterCategoryOf(p) === slug).length
+        const row = categoryRow(slug, localizedCategory(slug), total, renderIconSwatch(pinIcon(marker), 18))
         grid.append(row)
       }
       group.element.append(grid)
@@ -1900,6 +2077,10 @@ function applyLanguage() {
   const settings = backupText()
   get('reset-found').textContent = t('resetFound')
   get('settings-tab').textContent = settings.settings
+  get('theme-label').textContent = lang === 'ru' ? 'Цвет темы' : 'Theme color'
+  const checkTitle = lang === 'ru' ? 'Проверить обновления' : 'Check for updates'
+  get('check-update').title = checkTitle
+  get('check-update').setAttribute('aria-label', checkTitle)
   get('backup-save').textContent = settings.save
   get('backup-load').textContent = settings.load
   get('backup-hint').textContent = settings.hint

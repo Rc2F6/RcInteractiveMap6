@@ -1,5 +1,6 @@
 import {createIconDocument} from './icon-document.js'
 import {createPaintTools} from './icon-paint-tools.js'
+import {orderPreview} from './order-preview.js'
 
 const paths = {
   move: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3',
@@ -292,7 +293,10 @@ export function createIconStudio(host, onChange = () => {}) {
         </section>
         <section class="is-layers" aria-label="Слои">
           <div class="is-layer-head"><h3>${svg('layers')}Слои</h3><span class="is-count"></span></div>
-          <div class="is-layer-properties"><select aria-label="Режим наложения" title="Режим наложения"></select><label>Непрозрачность <input type="number" min="0" max="100" step="1" aria-label="Непрозрачность слоя">%</label></div>
+          <div class="is-layer-properties"><select aria-label="Режим наложения" title="Режим наложения"></select>
+            <label>Непрозрачность <input type="number" min="0" max="100" step="1" aria-label="Непрозрачность слоя">%</label>
+            <input type="range" min="0" max="100" step="1" aria-label="Изменить непрозрачность слоя">
+          </div>
           <div class="is-layer-list" aria-label="Список слоёв"></div><div class="is-layer-actions" role="toolbar" aria-label="Действия со слоями"></div>
         </section>
       </aside>
@@ -317,6 +321,8 @@ export function createIconStudio(host, onChange = () => {}) {
     }
   }
   const layerList = $('.is-layer-list'), blend = $('.is-layer-properties select'), alpha = $('.is-layer-properties input')
+  const opacity = $('.is-layer-properties input[type=range]')
+  let layerPreview
   const size = $('.is-size input'), tolerance = $('.is-tolerance input'), filled = $('.is-filled input')
   const edit = $('.is-edit'), menu = $('.is-edit-menu'), editToggle = $('.is-edit-toggle')
   const dialog = host.closest('dialog') || host
@@ -429,10 +435,25 @@ export function createIconStudio(host, onChange = () => {}) {
   gridButton.setAttribute('aria-pressed','false')
   $('.is-zoom').append(zoomOut, zoomValue, zoomIn, gridButton)
   const observer = new ResizeObserver(sizeBoard)
+  viewport.addEventListener('pointerdown', event => {
+    if (event.target === viewport && event.button === 0 && !transform && tools.hasSelection()) tools.command('deselect')
+  })
   observer.observe(viewport)
 
   for (const [value,label] of [['source-over','Обычный'],['multiply','Умножение'],['screen','Экран'],['overlay','Перекрытие'],['darken','Затемнение'],['lighten','Осветление']]) blend.add(new Option(label, value))
   blend.onchange = beforeLayerAction(() => doc.update(doc.activeId, {blend:blend.value}))
+  let opacityLayer
+  opacity.oninput = () => {
+    if (!enabled || doc.active.locked) return
+    if (opacityLayer !== doc.active) {
+      tools.cancel()
+      doc.remember()
+      opacityLayer = doc.active
+    }
+    doc.active.opacity = opacity.valueAsNumber / 100
+    doc.render()
+  }
+  opacity.onchange = opacity.onblur = opacity.onpointercancel = () => { opacityLayer = null }
   alpha.onchange = beforeLayerAction(() => {
     if (alpha.value.trim() === '') { alpha.value = Math.round(doc.active.opacity * 100); return }
     alpha.value = Math.round(Math.max(0, Math.min(100, Number(alpha.value))))
@@ -490,30 +511,30 @@ export function createIconStudio(host, onChange = () => {}) {
     choose.ondragstart = event => {
       tools.cancel()
       draggedLayerId = id
+      layerPreview = orderPreview(layerList, [row])
       event.dataTransfer.setData('application/x-icon-layer', id)
       event.dataTransfer.effectAllowed = 'move'
     }
     choose.ondragend = () => {
       draggedLayerId = null
-      for (const item of layerRows.values()) delete item.dataset.drop
+      layerPreview?.finish()
+      layerPreview = null
     }
     row.ondragover = event => {
-      if (!draggedLayerId || draggedLayerId === id) return
+      if (!draggedLayerId) return
       event.preventDefault()
       event.dataTransfer.dropEffect = 'move'
-      row.dataset.drop = event.clientY < row.getBoundingClientRect().top + row.offsetHeight / 2 ? 'above' : 'below'
+      layerPreview.move(row, event.clientY > row.getBoundingClientRect().top + row.offsetHeight / 2)
     }
-    row.ondragleave = event => { if (!row.contains(event.relatedTarget)) delete row.dataset.drop }
     row.ondrop = event => {
-      if (!draggedLayerId || !row.dataset.drop) return
+      if (!draggedLayerId) return
       event.preventDefault()
-      const order = doc.layers.map(layer => layer.id)
-      const from = order.indexOf(draggedLayerId)
-      order.splice(from, 1)
-      const target = order.indexOf(id) + Number(row.dataset.drop === 'above')
+      const from = doc.layers.findIndex(layer => layer.id === draggedLayerId)
+      const target = layerPreview.finish().reverse().indexOf(layerRows.get(draggedLayerId))
+      layerPreview = null
       doc.select(draggedLayerId)
       doc.reorder(draggedLayerId, target - from)
-      delete row.dataset.drop
+      draggedLayerId = null
     }
     row.append(eye,choose,lock)
     return row
@@ -578,7 +599,8 @@ export function createIconStudio(host, onChange = () => {}) {
     if (active && activeRowId !== active.id) layerRows.get(active.id)?.scrollIntoView({block:'nearest', inline:'nearest', container:'nearest'})
     activeRowId = active?.id
     $('.is-count').textContent = layers.length
-    blend.disabled = alpha.disabled = !active || active.locked
+    blend.disabled = alpha.disabled = opacity.disabled = !active || active.locked
+    opacity.value = active ? Math.round(active.opacity * 100) : 0
     if (active) {
       blend.value = active.blend
       if (document.activeElement !== alpha) alpha.value = Math.round(active.opacity * 100)

@@ -169,8 +169,20 @@
 .is-layer-row {display:grid;grid-template-columns:21px minmax(0,1fr) 20px;align-items:center;min-height:38px;margin-bottom:3px;padding:2px;border:1px solid transparent;border-radius:5px}
 .is-layer-row:hover {background:#ffffff06}
 .is-layer-row.is-chosen {background:#423340;border-color:#72576a}
-.is-layer-row[data-drop=above] {box-shadow:0 -2px 0 var(--is-active)}
-.is-layer-row[data-drop=below] {box-shadow:0 2px 0 var(--is-active)}
+.is-layer-list {display:flex;flex-direction:column}
+.is-layer-row {flex:none}
+.icon-studio .is-layer-properties input[type=range] {width:100%;margin:0;height:14px;padding:0;cursor:pointer}
+.is-effects,.is-layer-properties label {border-top:1px solid var(--is-edge);padding-top:6px}
+.is-fill-modes {border-bottom:1px solid var(--is-edge);padding-bottom:5px}
+.is-inspector {overflow-y:auto;scrollbar-width:thin}
+.is-layers {min-height:200px}
+@media(max-height:640px) {
+  .icon-studio .is-palette {gap:4px;padding-block:4px}
+  .is-effects,.is-layer-properties label {padding-top:3px}
+  .is-fill-modes {padding-bottom:2px}
+  .is-layer-properties {gap:2px}
+  .is-layer-head {padding-block:3px}
+}
 .is-layer-row .is-btn {width:100%;height:28px;padding:2px!important}
 .is-layer-row .is-btn svg {width:14px;height:14px}
 .is-layer-row .is-layer-select, .is-layer-row .is-layer-select[aria-pressed=true] {display:flex;justify-content:flex-start;gap:6px;min-width:0;height:32px;border:none!important;background:transparent!important;color:var(--is-text)!important}

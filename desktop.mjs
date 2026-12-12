@@ -73,6 +73,7 @@ async function listRelevantProcesses() {
 }
 
 const assets = new Map([
+  ['/order-preview.js', 'order-preview.js'],
   ['/initial-map.json', 'initial-map.json'],
   ['/reference-map.js', 'reference-map.js'],
   ['/reference-map/atlas.json', 'reference-map/atlas.json'],
@@ -589,6 +590,7 @@ if (!app.requestSingleInstanceLock()) {
       async function check() {
         if (busy) return
         busy = true
+        report('Проверка обновлений…')
         try {
           report(await downloadUpdate(root, version, (url, options) => net.fetch(url, options), report))
         } catch (error) {
@@ -596,6 +598,7 @@ if (!app.requestSingleInstanceLock()) {
           writeRuntimeLog('UPDATE_ERROR', String(error))
         } finally { busy = false }
       }
+      ipcMain.handle('update:check', check)
       void check()
       setInterval(() => void check(), 6 * 3600000).unref()
     }
