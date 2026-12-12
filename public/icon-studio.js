@@ -116,11 +116,80 @@ const toolList = [
   ['line','Линия','L'], ['rect','Прямоугольник','U'], ['ellipse','Эллипс','O'],
 ]
 const commands = [
+  ['scale','Изменить размер…','Ctrl+T'],
   ['select-all','Выделить всё','Ctrl+A'], ['deselect','Снять выделение','Ctrl+D'],
   ['copy','Копировать','Ctrl+C'], ['cut','Вырезать','Ctrl+X'], ['paste','Вставить','Ctrl+V'], ['delete','Очистить пиксели','Del'],
   ['flip-x','Отразить по горизонтали'], ['flip-y','Отразить по вертикали'],
   ['rotate-left','Повернуть на 90° влево'], ['rotate-right','Повернуть на 90° вправо'],
 ]
+
+function showScaleDialog(tools, doc) {
+  const transform = tools.beginScale()
+  if (!transform) return
+  const dialog = document.createElement('dialog')
+  dialog.className = 'icon-scale'
+  dialog.innerHTML = `
+    <form>
+      <h3>Размер ${tools.hasSelection() ? 'выделения' : 'слоя'}</h3>
+      <canvas width="32" height="32" aria-label="Предпросмотр"></canvas>
+      <div class="scale-info"><output></output><label><input type="number" min="1" max="3200" value="100" required aria-label="Масштаб в процентах"> %</label></div>
+      <input type="range" min="1" max="400" value="100" aria-label="Масштаб">
+      <p>Перетащите рисунок для перемещения.</p>
+      <div class="scale-actions"><button type="button">Отмена</button><button type="submit">Применить</button></div>
+    </form>`
+  const preview = dialog.querySelector('canvas')
+  const buffer = preview.cloneNode()
+  const number = dialog.querySelector('[type=number]')
+  const slider = dialog.querySelector('[type=range]')
+  const hint = dialog.querySelector('p')
+  const apply = dialog.querySelector('[type=submit]')
+  let dx = 0, dy = 0, drag
+  function update() {
+    apply.disabled = !number.validity.valid
+    if (apply.disabled) return
+    const ratio = number.valueAsNumber / 100
+    const w = Math.max(1, Math.round(transform.width * ratio))
+    const h = Math.max(1, Math.round(transform.height * ratio))
+    const {output, visible, clipped} = transform.resize(w, h, dx, dy)
+    buffer.getContext('2d').putImageData(output, 0, 0)
+    doc.composite(preview.getContext('2d'), buffer)
+    dialog.querySelector('output').textContent = w + ' × ' + h + ' px'
+    hint.textContent = clipped ? 'За краями холста рисунок обрежется.' : 'Перетащите рисунок для перемещения.'
+    hint.classList.toggle('clipped', clipped)
+    apply.disabled = !visible
+    if (!visible) hint.textContent = 'Рисунок исчезнет. Измените размер или положение.'
+  }
+  slider.oninput = () => { number.value = slider.value; update() }
+  number.oninput = () => {
+    slider.max = Math.max(400, Math.min(3200, Number(number.value) || 0))
+    slider.value = number.value
+    update()
+  }
+  preview.onpointerdown = e => {
+    if (e.button !== 0 || !e.isPrimary) return
+    drag = {x:e.clientX, y:e.clientY, dx, dy}
+    preview.setPointerCapture(e.pointerId)
+  }
+  preview.onpointermove = e => {
+    if (!drag || !preview.hasPointerCapture(e.pointerId)) return
+    dx = drag.dx + Math.round((e.clientX - drag.x) * 32 / preview.clientWidth)
+    dy = drag.dy + Math.round((e.clientY - drag.y) * 32 / preview.clientHeight)
+    update()
+  }
+  preview.onlostpointercapture = () => { drag = null }
+  dialog.querySelector('[type=button]').onclick = () => dialog.close()
+  dialog.querySelector('form').onsubmit = e => {
+    e.preventDefault()
+    if (apply.disabled) return
+    transform.apply()
+    dialog.close()
+  }
+  dialog.onclose = () => dialog.remove()
+  document.body.append(dialog)
+  update()
+  dialog.showModal()
+  number.select()
+}
 
 export function createIconStudio(host, onChange = () => {}) {
   host.classList.add('icon-studio')
@@ -245,7 +314,12 @@ export function createIconStudio(host, onChange = () => {}) {
       keys.textContent = shortcut
       item.append(keys)
     }
-    item.onclick = () => { tools.command(id); toggleMenu(false); canvas.focus({preventScroll:true}) }
+    item.onclick = () => {
+      toggleMenu(false)
+      canvas.focus({preventScroll:true})
+      if (id === 'scale') showScaleDialog(tools, doc)
+      else tools.command(id)
+    }
     menuItems.set(id, item)
     menu.append(item)
   }
@@ -396,6 +470,10 @@ export function createIconStudio(host, onChange = () => {}) {
       ? 'Перекрасить выделение с сохранением светлоты и прозрачности'
       : 'Перекрасить весь слой с сохранением светлоты и прозрачности'
     for (const [id,item] of menuItems) {
+      if (id === 'scale') {
+        item.disabled = !tools.canScale()
+        continue
+      }
       item.disabled = !enabled || (id === 'deselect' && !tools.hasSelection()) ||
         (id === 'paste' && !tools.hasClipboard()) || (!canPaint() && !['deselect','select-all','copy'].includes(id))
     }
@@ -477,7 +555,8 @@ export function createIconStudio(host, onChange = () => {}) {
       if (!menu.hidden) action = () => { toggleMenu(false); editToggle.focus() }
       else if (tools.hasSelection()) action = () => tools.command('deselect')
     } else if (mod && !event.altKey) {
-      if (event.code === 'KeyZ') action = () => history(event.shiftKey ? 'redo' : 'undo')
+      if (event.code === 'KeyT') action = () => menuItems.get('scale').click()
+      else if (event.code === 'KeyZ') action = () => history(event.shiftKey ? 'redo' : 'undo')
       else if (event.code === 'KeyY') action = () => history('redo')
       else if (event.code === 'KeyJ' && !event.shiftKey) action = beforeLayerAction(() => doc.duplicate())
       else if (event.code === 'KeyN' && event.shiftKey) action = beforeLayerAction(() => doc.add())

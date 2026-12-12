@@ -375,6 +375,51 @@ export function createPaintTools({
     return place(output, part, positions[id])
   }
 
+  function canScale() {
+    return canEdit() && read(getContext()).data.some((v, i) =>
+      i % 4 === 3 && v && (!selection || selection[Math.floor(i / 4)]))
+  }
+
+  function beginScale() {
+    finish()
+    if (!canScale()) return null
+    const ctx = getContext()
+    const original = read(ctx)
+    const mask = selection || Uint8Array.from({length: area}, (_, i) => Number(original.data[i * 4 + 3] > 0))
+    const part = extract(original, mask)
+    const output = read(ctx)
+    const scaledMask = new Uint8Array(area)
+    // Sample from the initial pixels on every preview, preserving sharp pixel edges.
+    function resize(w, h, dx, dy) {
+      output.data.set(original.data)
+      clearMasked(output, mask)
+      scaledMask.fill(0)
+      let visible = false
+      const left = part.x + Math.round((part.w - w) / 2) + dx
+      const top = part.y + Math.round((part.h - h) / 2) + dy
+      for (let y = Math.max(0, top); y < Math.min(height, top + h); y++) {
+        const sy = Math.floor((y - top + 0.5) * part.h / h)
+        for (let x = Math.max(0, left); x < Math.min(width, left + w); x++) {
+          const sx = Math.floor((x - left + 0.5) * part.w / w)
+          const from = sy * part.w + sx
+          if (!part.footprint[from]) continue
+          const to = y * width + x
+          if (part.data[from * 4 + 3]) visible = true
+          sourceOver(output.data, to * 4, part.data, from * 4)
+          scaledMask[to] = 1
+        }
+      }
+      return {output, visible, clipped: left < 0 || top < 0 || left + w > width || top + h > height}
+    }
+    return {
+      width: part.w, height: part.h, resize,
+      apply() {
+        commit(ctx, original, output)
+        if (selection) setSelection(scaledMask)
+      },
+    }
+  }
+
   function command(id, radius = 1) {
     finish()
     const ctx = getContext()
@@ -438,7 +483,7 @@ export function createPaintTools({
   canvas.addEventListener('lostpointercapture', cancelPointer)
   return {
     setTool(id) { finish(); tool = id },
-    command,
+    command, beginScale, canScale,
     reset() { finish(false); setSelection(null) },
     cancel() { finish(false) },
     finish,

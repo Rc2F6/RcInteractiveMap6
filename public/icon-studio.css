@@ -1,3 +1,15 @@
+.icon-scale {width:min(360px,94vw);background:#29242d;border-color:#66576a}
+.icon-scale form {display:grid;gap:10px}
+.icon-scale h3,.icon-scale p {margin:0}
+.icon-scale p {color:#cfc2d5;font-size:12px}
+.icon-scale p.clipped {color:#ffd096}
+.icon-scale canvas {width:min(100%,52vh);height:auto;aspect-ratio:1;margin:auto;image-rendering:pixelated;cursor:move;background:repeating-conic-gradient(#5c5661 0 25%,#4a454f 0 50%) 0 0/16px 16px}
+.icon-scale input[type=range] {width:100%;margin:0;accent-color:#f3bfd6}
+.icon-scale input[type=number] {width:76px;padding:5px;border:1px solid #66576a;background:#201c24;border-radius:5px}
+.scale-info,.scale-actions {display:flex;align-items:center;justify-content:space-between}
+.icon-scale .scale-actions button[type=submit] {color:#31212b;background:#f3bfd6}
+.icon-scale .scale-actions button:disabled {opacity:.4}
+.is-edit-menu {max-height:calc(100dvh - 180px);overflow:auto}
 .icon-studio {
   --is-edge:#433b49;
   --is-text:#f2edf3;

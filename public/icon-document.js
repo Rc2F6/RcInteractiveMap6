@@ -28,16 +28,20 @@ export function createIconDocument(canvas, onChange = () => {}) {
   let revision = 0, savedRevision = 0, sequence = 0, generation = 0
   let history = [], future = []
 
-  function render() {
-    ctx.clearRect(0, 0, SIDE, SIDE)
-    ctx.save()
+  function composite(target, preview) {
+    target.clearRect(0, 0, SIDE, SIDE)
+    target.save()
     for (const layer of layers) {
       if (!layer.visible) continue
-      ctx.globalAlpha = layer.opacity
-      ctx.globalCompositeOperation = layer.blend
-      ctx.drawImage(layer.canvas, 0, 0)
+      target.globalAlpha = layer.opacity
+      target.globalCompositeOperation = layer.blend
+      target.drawImage(preview && layer.id === activeId ? preview : layer.canvas, 0, 0)
     }
-    ctx.restore()
+    target.restore()
+  }
+
+  function render() {
+    composite(ctx)
     onChange()
   }
 
@@ -98,7 +102,7 @@ export function createIconDocument(canvas, onChange = () => {}) {
     get canRedo() { return future.length > 0 },
     get dirty() { return savedRevision !== revision },
     get revision() { return revision },
-    render, remember,
+    render, remember, composite,
     undo() { restore(history, future) },
     redo() { restore(future, history) },
     markSaved(saved = revision) { savedRevision = saved; onChange() },
