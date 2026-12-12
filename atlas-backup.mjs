@@ -2,8 +2,7 @@ import {createHash, randomUUID} from 'node:crypto'
 import {mkdir, readFile, rename, rm, stat, writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 
-const maxBytes = 128 * 1024 * 1024
-const validMap = /^(?:reference|rockstar|[a-f0-9]{64})$/
+import {maxBytes,validateBackup} from './public/backup-format.js'
 const validMedia = /^custom-[a-zA-Z0-9_-]+-\d+\.(?:png|jpe?g|webp|gif|avif|bmp)$/i
 
 async function atomicWrite(file, text) {
@@ -18,16 +17,7 @@ async function atomicWrite(file, text) {
 
 function parseBackup(text) {
   if (Buffer.byteLength(text) > maxBytes) throw new Error('Backup exceeds 128 MB')
-  const data = JSON.parse(text)
-  if (data?.version !== 1 || !validMap.test(data.map) ||
-      !Array.isArray(data.local) || !Array.isArray(data.progress) || !Array.isArray(data.markers) ||
-      !data.local.every(row => Array.isArray(row) && typeof row[0] === 'string' && /^leonida\.[^\x00]{1,512}$/.test(row[0]) && typeof row[1] === 'string') ||
-      !data.progress.every(row => Array.isArray(row) && typeof row[0] === 'string' && /^leonida\.[^\x00]{1,512}$/.test(row[0])) ||
-      !data.markers.every(row => row && typeof row.key === 'string' &&
-        (row.deleted === true || row.changes && typeof row.changes === 'object'))) throw new Error('Invalid atlas backup')
-  if (data.assets !== undefined && (!Array.isArray(data.assets) || !data.assets.every(asset =>
-    Array.isArray(asset) && typeof asset[0] === 'string' && typeof asset[1] === 'string'))) throw new Error('Invalid backup assets')
-  return data
+  return validateBackup(JSON.parse(text))
 }
 
 export function registerBackupHandlers({ipcMain, dialog, getWindow, dataDir, mediaDir}) {

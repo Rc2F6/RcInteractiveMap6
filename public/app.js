@@ -20,6 +20,7 @@ window.addEventListener('unhandledrejection', (ev) => {
 })
 
 import {loadReferenceMap} from './reference-map.js'
+import {encodeBackup,decodeBackup,saveWebBackup,chooseWebBackup} from './backup-format.js'
 import {createPalette} from './icon-studio.js'
 import {initBackdrop} from './backdrop.js'
 import {showIconWorkshop, sortedIcons} from './icon-workshop.js'
@@ -434,7 +435,7 @@ async function buildBackup() {
     }),
     markerEdits(),
   ])
-  return {version: 1, map: selectedMap, local: [...local], progress, markers}
+  return encodeBackup({version:1,map:selectedMap,local:[...local],progress,markers})
 }
 
 async function saveAutomaticBackup() {
@@ -443,11 +444,12 @@ async function saveAutomaticBackup() {
     await window.atlas.saveBackup(await buildBackup())
   } catch (error) {
     debugLog('BACKUP_SAVE_ERROR', {message: String(error)})
-    get('backup-status').textContent = backupText().error
+    get('backup-status').textContent = backupError(error)
   }
 }
 
-async function applyBackup(data, replace = false) {
+async function applyBackup(snapshot, replace = false) {
+  const data = decodeBackup(snapshot)
   await mapDatabase(['markers', 'progress'], 'readwrite', transaction => {
     const markers = transaction.objectStore('markers')
     const progress = transaction.objectStore('progress')
@@ -480,6 +482,16 @@ async function applyBackup(data, replace = false) {
   for (const [key, value] of data.local) {
     if (replace || storageGet(key) === null) storageSet(key, value)
   }
+}
+
+function backupError(error) {
+  const ru = lang === 'ru'
+  if (/128 MB/.test(error.message)) return ru ? 'Резервная копия превышает 128 МБ.' : 'Backup exceeds 128 MB.'
+  if (/Desktop assets/.test(error.message)) return ru ? 'Откройте эту копию с приложенными файлами в версии для Windows.' : 'Open this backup with attachments in the Windows app.'
+  if (/Invalid |JSON/.test(error.message) || error instanceof SyntaxError) return ru ? 'Неверный формат резервной копии.' : 'Invalid backup format.'
+  if (/ENOSPC/.test(error.message)) return ru ? 'Недостаточно места на диске.' : 'Not enough disk space.'
+  if (/EACCES|EPERM/.test(error.message)) return ru ? 'Нет доступа к файлу. Выберите другую папку.' : 'Access denied. Choose another folder.'
+  return backupText().error
 }
 
 function backupText() {
@@ -631,7 +643,8 @@ function initBackupUI() {
     save.disabled = load.disabled = true
     status.textContent = ''
     try { await operation() } catch (error) {
-      status.textContent = backupText().error
+      if (error.name === 'AbortError') return
+      status.textContent = backupError(error)
       debugLog('BACKUP_OPERATION_ERROR', {message: String(error)})
     } finally {
       backupBusy = false
@@ -639,21 +652,26 @@ function initBackupUI() {
     }
   }
   save.onclick = () => run(async () => {
-    if (await window.atlas.saveBackup(await buildBackup(), true)) status.textContent = backupText().saved
+    const saved = window.atlas?.saveBackup
+      ? await window.atlas.saveBackup(await buildBackup(), true)
+      : await saveWebBackup(buildBackup)
+    if (saved) status.textContent = backupText().saved
   })
   load.onclick = () => run(async () => {
-    const data = await window.atlas.chooseBackup()
+    const desktop = !!window.atlas?.chooseBackup
+    const data = desktop ? await window.atlas.chooseBackup() : await chooseWebBackup()
     if (!data) return
-    const previous = await buildBackup()
-    await window.atlas.saveBackup(previous, 'before-import')
-    await window.atlas.restoreBackupAssets(data)
+    if (desktop) {
+      await window.atlas.saveBackup(await buildBackup(), 'before-import')
+      await window.atlas.restoreBackupAssets(data)
+    } else if (!confirm(lang === 'ru' ? 'Заменить текущие данные карты данными из файла?' : 'Replace the current map data with this backup?')) return
     clearTimeout(cameraSaveTimer)
     cameraKey = undefined
     await applyBackup(data, true)
     storageSet('leonida.selected-map', data.map)
     storageSet('leonida.backup-imported', '1')
-    await window.atlas.rememberMap(data.map)
-    await window.atlas.saveBackup({...data, local: [...data.local.filter(([key]) => key !== 'leonida.backup-imported'),
+    if (desktop) await window.atlas.rememberMap(data.map)
+    if (desktop) await window.atlas.saveBackup({...data, local: [...data.local.filter(([key]) => key !== 'leonida.backup-imported'),
       ['leonida.backup-imported', '1']]})
     backupReady = false
     cameraKey = undefined
@@ -2146,7 +2164,9 @@ function applyLanguage() {
   get('check-update').setAttribute('aria-label', checkTitle)
   get('backup-save').textContent = settings.save
   get('backup-load').textContent = settings.load
-  get('backup-hint').textContent = settings.hint
+  get('backup-hint').textContent = window.atlas?.saveBackup ? settings.hint : (lang === 'ru'
+    ? 'Прогресс хранится в браузере. Сохраните отдельный JSON-файл перед очисткой данных сайта.'
+    : 'Progress is stored in this browser. Save a JSON backup before clearing site data.')
   updateSidebar(mobile || storageGet('leonida.sidebar-collapsed') === '1')
   get('lang-switch')?.classList.toggle('is-en', lang === 'en')
   const tabLoc = document.querySelector('[data-tab="locations"]')
