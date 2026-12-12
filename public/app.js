@@ -26,6 +26,18 @@ const get = id => document.getElementById(id)
 const canvas = get('map')
 const context = canvas.getContext('2d')
 const popup = get('popup')
+const androidApp = location.hostname === 'appassets.androidplatform.net'
+const mobile = androidApp || (!window.atlas && (navigator.userAgentData?.mobile ||
+  /Android|iPhone|iPod|iPad/i.test(navigator.userAgent) ||
+  matchMedia('(pointer: coarse) and (max-width: 1100px), (max-width: 640px)').matches))
+if (mobile) {
+  document.documentElement.classList.toggle('android', androidApp)
+  const style = document.createElement('link')
+  style.rel = 'stylesheet'
+  style.href = './mobile.css'
+  document.head.append(style)
+  get('atlas-sidebar').classList.add('is-collapsed')
+}
 
 const memoryStore = new Map()
 let backupReady = false
@@ -483,6 +495,13 @@ function updateSidebar(collapsed) {
   const button = get('sidebar-toggle')
   sidebar.classList.toggle('is-collapsed', collapsed)
   sidebar.inert = collapsed
+  if (mobile && collapsed) {
+    if (sidebar.contains(document.activeElement)) document.activeElement.blur()
+    button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'
+    button.setAttribute('aria-expanded', 'false')
+    button.setAttribute('aria-label', backupText().expand)
+    return
+  }
   button.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${collapsed ? 'm9 6 6 6-6 6' : 'm15 6-6 6 6 6'}"/></svg>`
   button.setAttribute('aria-expanded', String(!collapsed))
   button.setAttribute('aria-label', collapsed ? backupText().expand : backupText().collapse)
@@ -1089,7 +1108,7 @@ function minimumScale() {
 }
 function fit() {
   scale = minimumScale() * 1.15
-  left = (canvas.clientWidth - width * scale) / 2 + 160
+  left = (canvas.clientWidth - width * scale) / 2 + (mobile ? 0 : 160)
   top = (canvas.clientHeight - height * scale) / 2
   draw()
 }
@@ -1104,7 +1123,7 @@ function zoom(factor, x = canvas.clientWidth / 2, y = canvas.clientHeight / 2) {
 
 function findPointAt(screenX, screenY) {
   let selected = null
-  let nearest = 14
+  let nearest = mobile ? 20 : 14
   for (const point of visible) {
     const {x, y} = screenPos(point)
     const distance = Math.hypot(x - screenX, y - screenY)
@@ -1977,7 +1996,8 @@ function renderCustomMarkers() {
     center.textContent = (point.kind === 'character' ? '◎ ' : '★ ') + pName(point)
     center.onclick = () => {
       scale = Math.max(scale, minimumScale() * 3)
-      left = canvas.clientWidth / 2 - point.x * width * scale + 160
+      if (mobile) updateSidebar(true)
+      left = canvas.clientWidth / 2 - point.x * width * scale + (mobile ? 0 : 160)
       top = canvas.clientHeight / 2 - point.y * height * scale
       openPopup(point)
     }
@@ -2055,7 +2075,8 @@ function updateVisible() {
         btn.textContent = pName(point)
         btn.onclick = () => {
           scale = Math.max(scale, minimumScale() * 3.5)
-          left = canvas.clientWidth / 2 - point.x * width * scale + 160
+          if (mobile) updateSidebar(true)
+          left = canvas.clientWidth / 2 - point.x * width * scale + (mobile ? 0 : 160)
           top = canvas.clientHeight / 2 - point.y * height * scale
           openPopup(point)
         }
@@ -2084,7 +2105,7 @@ function applyLanguage() {
   get('backup-save').textContent = settings.save
   get('backup-load').textContent = settings.load
   get('backup-hint').textContent = settings.hint
-  updateSidebar(storageGet('leonida.sidebar-collapsed') === '1')
+  updateSidebar(mobile || storageGet('leonida.sidebar-collapsed') === '1')
   get('lang-switch')?.classList.toggle('is-en', lang === 'en')
   const tabLoc = document.querySelector('[data-tab="locations"]')
   const tabCust = document.querySelector('[data-tab="custom"]')
@@ -2168,6 +2189,7 @@ function save(message) {
 }
 
 function setMode(next) {
+  if (mobile && next) updateSidebar(true)
   mode = next
   get('add')?.setAttribute('aria-pressed', String(mode === 'pin'))
   get('player')?.setAttribute('aria-pressed', String(mode === 'character'))
@@ -2464,6 +2486,34 @@ canvas.onpointerup = event => {
   openPopup(findPointAt(event.offsetX, event.offsetY))
 }
 canvas.onlostpointercapture = () => { drag = undefined }
+if (mobile) {
+  const {mobileMap} = await import('./mobile.js')
+  mobileMap(canvas, {
+    origin: () => ({left, top}),
+    move(x, y) { left = x; top = y; draw() },
+    pan(dx, dy) { left += dx; top += dy },
+    zoom, updateSidebar,
+    tapMap(x, y) {
+      if (mode) place(x, y)
+      else openPopup(findPointAt(x, y))
+    },
+  })
+  window.mobileBack = () => {
+    const modal = [...document.querySelectorAll('dialog[open]')].at(-1)
+    const cancelTransform = modal?.querySelector('.is-transform button')
+    if (cancelTransform) cancelTransform.click()
+    else if (modal) {
+      if (modal.dispatchEvent(new Event('cancel', {cancelable:true}))) modal.close()
+    } else if (!get('gazeta-backdrop').hidden) get('gz-close').click()
+    else if (iconPickerEl) closeIconPicker()
+    else if (!get('atlas-sidebar').inert) updateSidebar(true)
+    else if (mode === 'move') { setMode(undefined); renderPinEditor() }
+    else if (mode) setMode(undefined)
+    else if (!popup.hidden) openPopup(null)
+    else return false
+    return true
+  }
+}
 canvas.onkeydown = event => {
   switch (event.key) {
     case 'ArrowUp': top += 50; break
@@ -2544,7 +2594,7 @@ try {
 backupReady = true
 setInterval(() => void saveAutomaticBackup(), 10 * 60 * 1000)
 void saveAutomaticBackup()
-scan()
+if (!mobile) scan()
 
 let newspaperData = null
 
