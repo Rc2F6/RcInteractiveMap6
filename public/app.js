@@ -610,7 +610,7 @@ function initUpdateUI() {
         const latest = version(new DOMParser().parseFromString(await response.text(), 'text/html'))
         if (!latest) throw new Error()
         status.textContent = latest === version(document)
-          ? (lang === 'ru' ? 'Установлена актуальная версия ' : 'Up to date · ') + latest
+          ? (lang === 'ru' ? 'Установлена последняя версия' : 'Up to date')
           : (lang === 'ru' ? 'Обновите страницу для перехода на ' : 'Reload to use ') + latest
       }
     } catch {

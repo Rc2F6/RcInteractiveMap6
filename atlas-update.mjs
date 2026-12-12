@@ -39,23 +39,64 @@ export async function findUpdate(root, current) {
   }
 }
 
+export const upToDate = 'Установлена последняя версия'
+const releases = 'https://github.com/' + repo + '/releases'
+
+async function latestVersion(request, current) {
+  // The public release redirect does not use the unauthenticated REST quota.
+  let version
+  try {
+    const page = await request(releases + '/latest', {
+      redirect:'follow', cache:'no-store', signal:AbortSignal.timeout(12000),
+    })
+    const prefix = releases + '/tag/v'
+    if (page.ok) {
+      // Electron net.fetch can leave Response.url empty after redirects.
+      const canonical = (await page.text()).match(/<meta\s+property=["']og:url["']\s+content=["']([^"']+)["']/i)?.[1]
+      const url = page.url?.startsWith(prefix) ? page.url : new URL(canonical || '/', releases).href
+      const tag = url.startsWith(prefix) ? url.slice(prefix.length) : ''
+      if (versionPattern.test(tag)) version = tag
+    }
+  } catch { /* Fall back to the releases API if the redirect is unavailable. */ }
+  if (version && compare(version,current) <= 0) return {version}
+  try {
+    const response = await request('https://api.github.com/repos/' + repo + '/releases/latest', {
+      cache:'no-store', signal:AbortSignal.timeout(15000),
+    })
+    if (!response.ok) throw new Error('GitHub HTTP ' + response.status)
+    const release = await response.json()
+    const tag = release.tag_name?.replace(/^v/, '')
+    if (!versionPattern.test(tag) || release.draft || release.prerelease) throw new Error('Invalid release')
+    if (version && compare(tag,version) < 0) throw new Error('Stale release metadata')
+    version = tag
+    if (compare(version,current) <= 0) return {version}
+    const asset = release.assets.find(item => item.name === 'GTA.6.Map.v' + version + '.zip' && item.state === 'uploaded')
+    if (asset?.digest) return {version,asset}
+  } catch (error) {
+    if (!version) throw error
+  }
+  // A release may include the same size and digest as a small JSON attachment.
+  try {
+    const response = await request(releases + '/download/v' + version + '/windows-update.json', {
+      cache:'no-store', signal:AbortSignal.timeout(15000),
+    })
+    if (response.ok) return {version,asset:await response.json()}
+  } catch { /* The version is known, but downloading an unchecked ZIP is unsafe. */ }
+  return {version}
+}
+
 export async function downloadUpdate(root, current, request, report) {
   const temp = join(root, '.pending')
-  // A previous session may have ended while the archive was still downloading.
-  await rm(temp, {recursive:true, force:true, maxRetries:3})
   if (await findUpdate(root, current)) return 'Обновление готово. Перезапустите приложение.'
-  const response = await request('https://api.github.com/repos/' + repo + '/releases/latest', {
-    cache:'no-store', signal:AbortSignal.timeout(30000),
-  })
-  if (!response.ok) throw new Error('GitHub HTTP ' + response.status)
-  const release = await response.json()
-  const version = release.tag_name?.replace(/^v/, '')
-  if (!versionPattern.test(version) || release.draft || release.prerelease || compare(version, current) <= 0) {
-    return 'Установлена актуальная версия'
-  }
+  const {version,asset} = await latestVersion(request,current)
+  if (compare(version,current) <= 0) return upToDate
   const name = 'GTA.6.Map.v' + version + '.zip'
-  const asset = release.assets.find(item => item.name === name && item.state === 'uploaded')
-  if (!asset || !/^sha256:[a-f0-9]{64}$/i.test(asset.digest)) throw new Error('Нет проверяемого архива для Windows')
+  if (asset?.name !== name || !Number.isSafeInteger(asset.size) || asset.size <= 0 ||
+      !/^sha256:[a-f0-9]{64}$/i.test(asset.digest)) {
+    return 'Доступна v' + version + '. Не удалось проверить архив Windows. Повторим позже.'
+  }
+  // Never touch a staging directory during a version-only check.
+  await rm(temp, {recursive:true, force:true, maxRetries:3})
   await mkdir(temp, {recursive:true})
   const zip = join(temp, 'release.zip')
   const staging = join(temp, 'app')
