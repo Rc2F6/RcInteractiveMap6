@@ -127,6 +127,15 @@
 .is-rgb {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .is-rgb label {display:flex;align-items:center;gap:3px;color:var(--is-muted);font-size:10px}
 .icon-studio .is-rgb input {width:100%;height:21px;padding:2px;text-align:center;font-size:11px}
+.is-effects {display:grid;grid-template-columns:1fr 56px;gap:4px}
+.icon-studio .is-effects .is-btn {height:25px;background:#ffffff09!important;border-color:#594d60!important;color:var(--is-text)!important;font-size:11px!important;gap:6px}
+.is-effects [data-command=smart-fill] {grid-column:1/-1}
+.is-effects [data-command=smart-fill]::before {content:'';width:10px;height:10px;border-radius:50%;background:var(--ink);border:1px solid #fff5}
+.icon-studio .is-effects select {font-size:11px}
+@media (max-height:630px) {
+  .icon-studio .is-palette {gap:5px;padding-block:6px}
+  .icon-studio .is-color-field {height:32px}
+}
 .is-layers {display:flex;flex:1;min-height:0;flex-direction:column}
 .is-layer-head {display:flex;align-items:center;justify-content:space-between;padding:10px 12px 6px}
 .is-layer-head svg {width:16px;height:16px;color:var(--is-muted)}

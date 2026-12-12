@@ -52,6 +52,52 @@ function sourceOver(target, to, source, from) {
   target[to + 3] = total * 255
 }
 
+// Match the Color blend mode: keep luminosity and reduce chroma only at gamut limits.
+function recolor(pixels, mask, color) {
+  const luminosity = (rgb, i) => 0.3 * rgb[i] + 0.59 * rgb[i + 1] + 0.11 * rgb[i + 2]
+  const target = luminosity(color, 0)
+  const offsets = color.slice(0, 3).map(channel => channel - target)
+  const low = Math.min(...offsets), high = Math.max(...offsets)
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (!pixels[i + 3] || (mask && !mask[i / 4])) continue
+    const light = luminosity(pixels, i)
+    let scale = 1
+    if (light + low < 0) scale = light / -low
+    if (light + high > 255) scale = Math.min(scale, (255 - light) / high)
+    for (let c = 0; c < 3; c++) pixels[i + c] = light + offsets[c] * scale
+  }
+}
+
+function strokeLayer(source, output, color, radius) {
+  const {width, height, data} = source
+  const offsets = []
+  for (let dy = -radius; dy <= radius; dy++) {
+    for (let dx = -radius; dx <= radius; dx++) {
+      if (dx * dx + dy * dy <= (radius + 0.5) ** 2) offsets.push([dx, dy])
+    }
+  }
+  // Dilate the original alpha mask once, keeping the original image above the outline.
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4
+      const alpha = data[i + 3]
+      if (alpha === 255) continue
+      let coverage = alpha
+      for (const [dx, dy] of offsets) {
+        const u = x + dx, v = y + dy
+        if (u < 0 || u >= width || v < 0 || v >= height) continue
+        coverage = Math.max(coverage, data[(v * width + u) * 4 + 3])
+        if (coverage === 255) break
+      }
+      if (coverage === alpha) continue
+      for (let c = 0; c < 3; c++) {
+        output.data[i + c] = (alpha * data[i + c] + (coverage - alpha) * color[c]) / coverage
+      }
+      output.data[i + 3] = coverage
+    }
+  }
+}
+
 function dragBounds(start, end) {
   return {
     x: Math.min(start.x, end.x), y: Math.min(start.y, end.y),
@@ -320,7 +366,7 @@ export function createPaintTools({
     return place(output, part, positions[id])
   }
 
-  function command(id) {
+  function command(id, radius = 1) {
     finish()
     const ctx = getContext()
     if (!ctx) return false
@@ -338,6 +384,12 @@ export function createPaintTools({
     const output = read(ctx)
     let nextSelection = selection
     switch (id) {
+      case 'smart-fill':
+        recolor(output.data, selection, options().rgba)
+        break
+      case 'outline':
+        strokeLayer(original, output, options().rgba, radius)
+        break
       case 'cut':
       case 'delete':
         clearMasked(output, selection)

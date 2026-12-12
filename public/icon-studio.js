@@ -147,6 +147,11 @@ export function createIconStudio(host, onChange = () => {}) {
           <div class="is-color-field" title="Насыщенность и яркость"><i></i></div>
           <input class="is-hue" type="range" min="0" max="359" value="0" aria-label="Цветовой тон">
           <div class="is-rgb">${['R','G','B'].map((label,index) => `<label>${label}<input type="number" min="0" max="255" step="1" aria-label="${['Красный','Зелёный','Синий'][index]}"></label>`).join('')}</div>
+          <div class="is-effects">
+            <button type="button" class="is-btn" data-command="smart-fill">Умная заливка</button>
+            <button type="button" class="is-btn" data-command="outline" title="Добавить внешний контур ко всему активному слою цветом палитры">Обводка</button>
+            <select aria-label="Толщина обводки" title="Толщина обводки в пикселях"></select>
+          </div>
         </section>
         <section class="is-layers" aria-label="Слои">
           <div class="is-layer-head"><h3>${svg('layers')}Слои</h3><span class="is-count"></span></div>
@@ -158,6 +163,16 @@ export function createIconStudio(host, onChange = () => {}) {
   const $ = selector => host.querySelector(selector)
   const canvas = $('.is-image'), board = $('.is-board'), viewport = $('.is-viewport')
   const palette = createPalette($('.is-palette'))
+  const strokeWidth = $('.is-effects select')
+  const smartFill = $('[data-command="smart-fill"]')
+  const stroke = $('[data-command="outline"]')
+  for (let n = 1; n <= 8; n++) strokeWidth.add(new Option(n + ' px', n))
+  for (const button of [smartFill, stroke]) {
+    button.onclick = () => {
+      tools.command(button.dataset.command, Number(strokeWidth.value))
+      canvas.focus({preventScroll:true})
+    }
+  }
   const layerList = $('.is-layer-list'), blend = $('.is-layer-properties select'), alpha = $('.is-layer-properties input')
   const size = $('.is-size input'), tolerance = $('.is-tolerance input'), filled = $('.is-filled input')
   const edit = $('.is-edit'), menu = $('.is-edit-menu'), editToggle = $('.is-edit-toggle')
@@ -362,6 +377,10 @@ export function createIconStudio(host, onChange = () => {}) {
     return button
   })
   function refreshCommands() {
+    smartFill.disabled = stroke.disabled = strokeWidth.disabled = !canPaint()
+    smartFill.title = tools.hasSelection()
+      ? 'Перекрасить выделение с сохранением светлоты и прозрачности'
+      : 'Перекрасить весь слой с сохранением светлоты и прозрачности'
     for (const [id,item] of menuItems) {
       item.disabled = !enabled || (id === 'deselect' && !tools.hasSelection()) ||
         (id === 'paste' && !tools.hasClipboard()) || (!canPaint() && !['deselect','select-all','copy'].includes(id))
