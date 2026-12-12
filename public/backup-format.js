@@ -13,8 +13,8 @@ export function validateBackup(data) {
   for (const [key,value] of data.progress) {
     if (key !== savedBackground) continue
     if (!value?.options || !['custom','palms','none'].includes(value.options.kind) ||
-        (value.picture != null && (typeof value.picture !== 'string' ||
-          !/^data:image\/png;base64,iVBORw0KGgo/.test(value.picture)))) {
+        [value.picture,value.original].some(picture => picture != null && (typeof picture !== 'string' ||
+          !/^data:image\/png;base64,iVBORw0KGgo/.test(picture)))) {
       throw new Error('Invalid background')
     }
   }
@@ -36,13 +36,14 @@ export async function encodeBackup(snapshot) {
       progress.push([key,value])
       continue
     }
-    const picture = value.picture ? await new Promise((resolve,reject) => {
+    const encode = blob => blob ? new Promise((resolve,reject) => {
       const reader = new FileReader()
       reader.onload = () => resolve(reader.result)
       reader.onerror = () => reject(reader.error)
-      reader.readAsDataURL(value.picture)
+      reader.readAsDataURL(blob)
     }) : null
-    progress.push([savedBackground,{options:value.options,picture}])
+    const [picture,original] = await Promise.all([encode(value.picture),encode(value.original)])
+    progress.push([savedBackground,{options:value.options,picture,original}])
   }
   return {...snapshot,local,progress}
 }
@@ -51,13 +52,13 @@ export function decodeBackup(data) {
   const local = data.local.map(([key,value]) => [key === savedMode ? mode : key,value])
   const progress = data.progress.map(([key,value]) => {
     if (key !== savedBackground) return [key,value]
-    let picture = null
-    if (value.picture) {
-      if (!/^data:image\/png;base64,/.test(value.picture)) throw new Error('Invalid background')
-      const bytes = atob(value.picture.split(',')[1])
-      picture = new Blob([Uint8Array.from(bytes, c => c.charCodeAt(0))],{type:'image/png'})
+    function decode(picture) {
+      if (!picture) return null
+      if (!/^data:image\/png;base64,/.test(picture)) throw new Error('Invalid background')
+      const bytes = atob(picture.split(',')[1])
+      return new Blob([Uint8Array.from(bytes, c => c.charCodeAt(0))],{type:'image/png'})
     }
-    return [background,{options:value.options,picture}]
+    return [background,{options:value.options,picture:decode(value.picture),original:decode(value.original)}]
   })
   return {...data,local,progress}
 }

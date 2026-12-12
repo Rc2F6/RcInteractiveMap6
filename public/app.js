@@ -595,6 +595,7 @@ function initAppearance() {
 function initUpdateUI() {
   const check = get('check-update')
   const status = get('update-status')
+  get('installed-version').textContent = 'v' + document.querySelector('meta[name="atlas-version"]').content
   check.onclick = async () => {
     check.disabled = true
     status.hidden = false
@@ -777,6 +778,8 @@ function openPopup(point) {
     }
   }
 
+  const dest = filterLayout().assigned.get(pointCategory)
+  if (dest) catLabel = filterHeadingName(dest.section,dest.group) + ' · ' + localizedCategory(pointCategory)
   popup.replaceChildren()
 
   // Шапка с картинкой-подсказкой / иконкой категории, заголовком и кнопкой закрытия
@@ -1188,13 +1191,9 @@ function revealFilterCategory(category) {
   document.querySelector('[data-tab="locations"]').click()
   updateSidebar(false)
   storageSet('leonida.sidebar-collapsed', '0')
-  const section = (uiData?.sections || []).find(section =>
-    (section.groups || []).some(group => (group.items || []).some(item => item.slug === category)))
-  const template = filterMarkerTemplates()[category]
-  collapsedSections.delete(template?.filterSection || section?.id || 'other-categories')
-  for (const group of iconWorkshop.customSubsections?.[template?.filterSection] || []) {
-    if (filterHeadingKey({id:template.filterSection},group) === template.filterGroup) collapsedSections.delete(group.id)
-  }
+  const dest = filterLayout().assigned.get(category)
+  collapsedSections.delete(dest?.section.id || 'other-categories')
+  if (dest) collapsedSections.delete(dest.group.id)
   renderCategories()
   updateVisible()
 
@@ -1215,13 +1214,106 @@ function filterHeadingName(section, group) {
   return iconWorkshop.labels[filterHeadingKey(section, group)] || uName(group || section)
 }
 
-function renameFilterLabel(key, label) {
+// Keep a row's location independent of the markers and their stable category ID.
+function filterLayout() {
+  const sections = [...(reference ? uiData?.sections || [] : []), ...(iconWorkshop.customSections || [])]
+  for (const [id,name] of [['other-categories',t('otherCategories')],['heatmaps',t('heatmaps')]]) {
+    if (iconWorkshop.customSubsections?.[id]?.length) sections.push({id,name})
+  }
+  const groups = new Map(), homes = new Map(), items = new Map()
+  for (const section of sections) {
+    for (const group of [...(section.groups || []), ...(iconWorkshop.customSubsections?.[section.id] || [])]) {
+      const key = filterHeadingKey(section,group)
+      for (const item of group.items || []) {
+        homes.set(item.slug,key)
+        items.set(item.slug,item)
+      }
+      if (iconWorkshop.deletedFilterSections?.includes(section.id) || iconWorkshop.deletedFilterGroups?.includes(key)) continue
+      groups.set(key,{section,group,key,slugs:[]})
+    }
+  }
+  for (const [slug,marker] of Object.entries(filterMarkerTemplates())) homes.set(slug,marker.filterGroup)
+  const locations = iconWorkshop.rowLocations?.[selectedMap] || {}
+  const assigned = new Map()
+  for (const slug of new Set([...homes.keys(), ...allCategories])) {
+    const dest = groups.get(locations[slug] || homes.get(slug))
+    if (!dest) continue
+    assigned.set(slug,dest)
+    dest.slugs.push(slug)
+  }
+  return {groups,assigned,items,homes}
+}
+
+function moveFilterRow(slug,key,anchor,after) {
+  iconWorkshop.rowLocations ||= {}
+  const locations = iconWorkshop.rowLocations[selectedMap] ||= {}
+  const {homes} = filterLayout()
+  if (key && homes.get(slug) !== key) locations[slug] = key
+  else delete locations[slug]
+  if (key) {
+    const orders = iconWorkshop.filterOrders ||= {}
+    const orderKey = selectedMap + ':items:' + key
+    const ids = filterLayout().groups.get(key).slugs.filter(id=>id!==slug)
+    const rank = new Map((orders[orderKey] || []).map((id,i)=>[id,i]))
+    ids.sort((a,b)=>(rank.get(a)??Infinity)-(rank.get(b)??Infinity))
+    ids.splice(ids.includes(anchor) ? ids.indexOf(anchor)+Number(after) : ids.length,0,slug)
+    orders[orderKey] = ids
+  }
+  void saveProgress('leonida.icon-workshop.v1',iconWorkshop)
+  revealFilterCategory(slug)
+}
+
+function bindGroupDrop(element,key) {
+  function clear() {
+    element.classList.remove('group-drop')
+    element.querySelectorAll('.drop-before,.drop-after').forEach(row=>row.classList.remove('drop-before','drop-after'))
+  }
+  function receive(event) {
+    if (!categoryDrag || element.contains(categoryDrag)) return
+    event.preventDefault()
+    event.stopPropagation()
+    clear()
+    const row = event.target.closest('.cat-row')
+    const rect = row?.getBoundingClientRect()
+    const after = rect && event.clientX > rect.left + rect.width/2
+    if (event.type === 'dragover') {
+      event.dataTransfer.dropEffect = 'move'
+      element.classList.add('group-drop')
+      row?.classList.add(after?'drop-after':'drop-before')
+    } else {
+      const slug = categoryDrag.dataset.category
+      categoryDrag = null
+      moveFilterRow(slug,key,row?.dataset.category,after)
+    }
+  }
+  element.addEventListener('dragover',receive)
+  element.addEventListener('drop',receive)
+  element.addEventListener('dragleave',event=>{if(!element.contains(event.relatedTarget)) clear()})
+}
+
+function renameFilterLabel(key, label, isRow) {
     const dialog = document.createElement('dialog')
     const input = document.createElement('input')
     input.value = label
     const form = document.createElement('form')
     const save = document.createElement('button')
-    save.textContent = 'Переименовать'
+    save.textContent = isRow ? 'Сохранить' : 'Переименовать'
+    const target = document.createElement('select')
+    if (isRow) {
+      const layout = filterLayout()
+      const group = layout.assigned.get(key)
+      const caption = document.createElement('label')
+      caption.textContent = 'Переместить в подраздел'
+      dialog.className = 'rename-category'
+      input.setAttribute('aria-label','Название')
+      if (!layout.homes.has(key)) target.add(new Option(t('otherCategories'),''))
+      for (const entry of layout.groups.values()) {
+        target.add(new Option(filterHeadingName(entry.section) + ' → ' + filterHeadingName(entry.section,entry.group),entry.key))
+      }
+      target.value = group?.key || ''
+      caption.append(target)
+      form.append(input,caption)
+    }
     const cancel = document.createElement('button')
     cancel.type = 'button'
     cancel.textContent = 'Отмена'
@@ -1230,12 +1322,19 @@ function renameFilterLabel(key, label) {
       event.preventDefault()
       if (!input.value.trim()) return
       iconWorkshop.labels[key] = input.value.trim()
+      if (isRow && target.value !== (filterLayout().assigned.get(key)?.key || '')) {
+        dialog.close()
+        moveFilterRow(key,target.value)
+        if (activePoint) openPopup(activePoint)
+        return
+      }
       void saveProgress('leonida.icon-workshop.v1', iconWorkshop)
       dialog.close()
       renderCategories()
       if (activePoint) openPopup(activePoint)
     }
-    form.append(input, save, cancel)
+    if (!isRow) form.append(input)
+    form.append(save, cancel)
     dialog.append(form)
     dialog.onclose = () => dialog.remove()
     document.body.append(dialog)
@@ -1247,7 +1346,7 @@ function bindFilterRename(element, key, label) {
   element.oncontextmenu = event => {
     event.preventDefault()
     event.stopPropagation()
-    renameFilterLabel(key, label)
+    renameFilterLabel(key, label, element.classList.contains('cat-row'))
   }
 }
 
@@ -1550,6 +1649,7 @@ function makeFilterOrderable(parent, scope, entries) {
     }
     handle.ondragend = () => {
       categoryDrag = null
+      document.querySelectorAll('.group-drop,.drop-before,.drop-after').forEach(el=>el.classList.remove('group-drop','drop-before','drop-after'))
       document.querySelectorAll('.transfer-target').forEach(row => row.classList.remove('transfer-target'))
       entry.element.classList.remove('filter-drag-preview')
       if (!committed && originalChildren) for (const child of originalChildren) parent.append(child)
@@ -1644,19 +1744,16 @@ function confirmFilterDeletion(event, sectionId, groupKey) {
   no.textContent = 'Нет'
   no.onclick = () => dialog.close()
   yes.onclick = () => {
+    const layout = filterLayout()
     const field = groupKey ? 'deletedFilterGroups' : 'deletedFilterSections'
     iconWorkshop[field] ||= []
     const id = groupKey || sectionId
     if (!iconWorkshop[field].includes(id)) iconWorkshop[field].push(id)
-    const section = (uiData?.sections || []).find(item => item.id === sectionId)
-    const groups = groupKey ? (section?.groups || []).filter(group => filterHeadingKey(section, group) === groupKey) : section?.groups || []
-    for (const group of groups) for (const item of group.items || []) activeCategories.delete(item.slug)
-    for (const point of points) {
-      if (point.filterSection === sectionId && (!groupKey || point.filterGroup === groupKey)) activeCategories.delete(filterCategoryOf(point))
+    for (const [slug,dest] of layout.assigned) {
+      if (dest.section.id === sectionId && (!groupKey || dest.key === groupKey)) activeCategories.delete(slug)
     }
     if (sectionId === 'other-categories' && !groupKey) {
-      const listed = new Set((uiData?.sections || []).flatMap(item => (item.groups || []).flatMap(group => (group.items || []).map(item => item.slug))))
-      for (const category of allCategories) if (!listed.has(category)) activeCategories.delete(category)
+      for (const slug of allCategories) if (!layout.homes.has(slug) && !layout.assigned.has(slug)) activeCategories.delete(slug)
     }
     if (sectionId === 'heatmaps') activeHeatmap = null
     void saveProgress('leonida.icon-workshop.v1', iconWorkshop)
@@ -1672,7 +1769,7 @@ function confirmFilterDeletion(event, sectionId, groupKey) {
   no.focus()
 }
 
-function arrangeFilterSections(container) {
+function arrangeFilterSections(container,layout,makeRow) {
   const wrapBlocks = (parent, selector, scope) => {
     const entries = []
     let current
@@ -1708,12 +1805,13 @@ function arrangeFilterSections(container) {
     })
     const handle = section.target.querySelector('.filter-drag-handle')
     section.target.insertBefore(add, handle)
+    const members = [...layout.groups.values()].filter(dest=>dest.section.id===section.id).flatMap(dest=>dest.slugs)
     for (const button of section.target.querySelectorAll('.link-btn')) {
       if (![t('show'), t('hide')].includes(button.textContent)) continue
       const original = button.onclick
       button.onclick = () => {
-        for (const marker of points.filter(point => point.filterSection === section.id)) {
-          button.textContent === t('show') ? activeCategories.add(filterCategoryOf(marker)) : activeCategories.delete(filterCategoryOf(marker))
+        for (const slug of members) {
+          button.textContent === t('show') ? activeCategories.add(slug) : activeCategories.delete(slug)
         }
         original()
       }
@@ -1762,38 +1860,30 @@ function arrangeFilterSections(container) {
       addMarker.oncontextmenu = event => confirmFilterDeletion(event, section.id, group.id)
       addMarker.onclick = () => createFilterCategory(section.id, group.id)
       group.target.insertBefore(addMarker, group.target.querySelector('.filter-drag-handle'))
-      const markers = points.filter(point => point.filterGroup === group.id && point.filterSection === section.id)
-      const templates = Object.values(filterMarkerTemplates()).filter(point => point.filterGroup === group.id && point.filterSection === section.id)
-      for (const target of [group.target]) {
-        for (const button of target.querySelectorAll('.link-btn')) {
-          if (![t('show'), t('hide')].includes(button.textContent)) continue
-          const original = button.onclick
-          button.onclick = () => {
-            for (const marker of markers) {
-              button.textContent === t('show') ? activeCategories.add(filterCategoryOf(marker)) : activeCategories.delete(filterCategoryOf(marker))
-            }
-            original()
+      const dest = layout.groups.get(group.id)
+      if (!dest) continue
+      bindGroupDrop(group.element,group.id)
+      for (const button of group.target.querySelectorAll('.link-btn')) {
+        if (![t('show'),t('hide')].includes(button.textContent)) continue
+        button.onclick = () => {
+          for (const slug of dest.slugs) {
+            button.textContent === t('show') ? activeCategories.add(slug) : activeCategories.delete(slug)
           }
+          renderCategories()
+          updateVisible()
         }
       }
-      const customGroup = (iconWorkshop.customSubsections?.[section.id] || []).find(item => filterHeadingKey({id: section.id}, item) === group.id)
-      if ((!markers.length && !templates.length) || (customGroup && collapsedSections.has(customGroup.id))) continue
+      if (!dest.slugs.length || collapsedSections.has(dest.group.id)) continue
       for (const child of [...group.element.children]) if (child.classList.contains('hint')) child.remove()
       const grid = document.createElement('div')
       grid.className = 'categories-grid'
-      grid.dataset.orderId = group.id + ':markers'
-      const categories = new Map()
-      for (const marker of templates) categories.set(filterCategoryOf(marker), {marker, count: 0})
-      for (const marker of markers) {
-        const slug = filterCategoryOf(marker)
-        if (!categories.has(slug)) categories.set(slug, {marker, count: 0})
-        categories.get(slug).count++
-      }
-      for (const [slug, {marker, count}] of categories) {
-        const total = count + currentPlaces().filter(p => filterCategoryOf(p) === slug).length
-        const row = categoryRow(slug, localizedCategory(slug), total, renderIconSwatch(pinIcon(marker), 18))
-        grid.append(row)
-      }
+      grid.dataset.orderId = group.id
+      const oldOrder = iconWorkshop.filterOrders?.[selectedMap + ':items:' + group.id + ':markers'] || []
+      const slugs = [...dest.slugs].sort((a,b)=>{
+        const rank = slug => oldOrder.includes(slug) ? oldOrder.indexOf(slug) : filterMarkerTemplates()[slug] ? oldOrder.length : -1
+        return rank(a)-rank(b)
+      })
+      for (const slug of slugs) grid.append(makeRow(slug,localizedCategory(slug),layout.items.get(slug)))
       group.element.append(grid)
     }
   }
@@ -1872,21 +1962,21 @@ function renderCategories() {
     if (category) counts.set(category, (counts.get(category) || 0) + 1)
   }
   const icons = new Map(getAllAvailableIcons().map(icon => [icon.key, icon]))
+  const layout = filterLayout()
   const makeRow = (slug, label, item) => categoryRow(slug, iconWorkshop.labels[slug] || label, counts.get(slug) || 0,
-    categoryFilterIcon(slug, item, icons))
+    filterMarkerTemplates()[slug] ? renderIconSwatch(pinIcon(filterMarkerTemplates()[slug]),18) : categoryFilterIcon(slug,item,icons))
 
   if (!uiData || !reference) {
     container.className = 'categories-grid'
-    for (const category of allCategories) container.append(makeRow(category, localizedCategory(category)))
+    for (const category of allCategories) if (!layout.assigned.has(category)) container.append(makeRow(category, localizedCategory(category)))
     appendCustomFilterSections(container)
-    arrangeFilterSections(container)
+    arrangeFilterSections(container,layout,makeRow)
     return
   }
 
   const listed = new Set()
   for (const sec of uiData.sections || []) {
-    const secSlugs = (sec.groups || []).flatMap(g => (g.items || []).map(i => i.slug))
-    secSlugs.forEach(slug => listed.add(slug))
+    for (const group of sec.groups || []) for (const item of group.items || []) listed.add(item.slug)
     if (iconWorkshop.deletedFilterSections?.includes(sec.id)) continue
     const isCollapsed = collapsedSections.has(sec.id)
 
@@ -1899,25 +1989,13 @@ function renderCategories() {
     bindFilterRename(toggle, filterHeadingKey(sec), filterHeadingName(sec))
     toggle.onclick = () => { isCollapsed ? collapsedSections.delete(sec.id) : collapsedSections.add(sec.id); renderCategories() }
 
-    const secBtns = document.createElement('div')
-    secBtns.className = 'mini-actions'
-    const sShow = document.createElement('button')
-    sShow.className = 'link-btn'
-    sShow.textContent = t('show')
-    sShow.onclick = () => { secSlugs.forEach(s => activeCategories.add(s)); renderCategories(); updateVisible() }
-    const sHide = document.createElement('button')
-    sHide.className = 'link-btn'
-    sHide.textContent = t('hide')
-    sHide.onclick = () => { secSlugs.forEach(s => activeCategories.delete(s)); renderCategories(); updateVisible() }
-    secBtns.append(sShow, sHide)
-    secBar.append(toggle, secBtns)
+    secBar.append(toggle, filterVisibilityActions([]))
     container.append(secBar)
 
     if (isCollapsed) continue
 
     for (const grp of sec.groups || []) {
       if (iconWorkshop.deletedFilterGroups?.includes(filterHeadingKey(sec, grp))) continue
-      const grpSlugs = (grp.items || []).map(i => i.slug)
       const grpBar = document.createElement('div')
       grpBar.className = 'grp-bar'
       grpBar.dataset.orderId = filterHeadingKey(sec, grp)
@@ -1925,33 +2003,15 @@ function renderCategories() {
       gTitle.className = 'grp-title'
       gTitle.textContent = filterHeadingName(sec, grp)
       bindFilterRename(gTitle, filterHeadingKey(sec, grp), filterHeadingName(sec, grp))
-      const gBtns = document.createElement('div')
-      gBtns.className = 'mini-actions'
-      const gShow = document.createElement('button')
-      gShow.className = 'link-btn'
-      gShow.textContent = t('show')
-      gShow.onclick = () => { grpSlugs.forEach(s => activeCategories.add(s)); renderCategories(); updateVisible() }
-      const gHide = document.createElement('button')
-      gHide.className = 'link-btn'
-      gHide.textContent = t('hide')
-      gHide.onclick = () => { grpSlugs.forEach(s => activeCategories.delete(s)); renderCategories(); updateVisible() }
-      gBtns.append(gShow, gHide)
-      grpBar.append(gTitle, gBtns)
+      grpBar.append(gTitle, filterVisibilityActions([]))
       container.append(grpBar)
 
-      const grid = document.createElement('div')
-      grid.className = 'categories-grid'
-      grid.dataset.orderId = filterHeadingKey(sec, grp)
-      for (const item of grp.items || []) {
-        grid.append(makeRow(item.slug, uName(item), item))
-      }
-      container.append(grid)
     }
   }
 
   const groupedCategories = new Set([...points.filter(point => point.filterGroup).map(filterCategoryOf), ...Object.keys(filterMarkerTemplates())])
-  const other = allCategories.filter(category => !listed.has(category) && !groupedCategories.has(category))
-  if (other.length && !iconWorkshop.deletedFilterSections?.includes('other-categories')) {
+  const other = allCategories.filter(category => !listed.has(category) && !groupedCategories.has(category) && !layout.assigned.has(category) && !iconWorkshop.rowLocations?.[selectedMap]?.[category])
+  if ((other.length || iconWorkshop.customSubsections?.['other-categories']?.length) && !iconWorkshop.deletedFilterSections?.includes('other-categories')) {
     const bar = document.createElement('div')
     bar.className = 'sec-bar'
     bar.dataset.orderId = 'other-categories'
@@ -2040,7 +2100,7 @@ function renderCategories() {
     }
   }
   appendCustomFilterSections(container)
-  arrangeFilterSections(container)
+  arrangeFilterSections(container,layout,makeRow)
 }
 
 function renderCustomMarkers() {

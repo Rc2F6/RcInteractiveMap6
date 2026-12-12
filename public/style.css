@@ -1160,3 +1160,26 @@ dialog::backdrop{background:#0d091b9e;backdrop-filter:blur(4px)}
 :root[data-mode=light] :is(#custom-tone,.category-search,dialog:has(.text-edit-form)) input:not([type=color],[type=range]){background:var(--raised)!important}
 :root[data-mode=light] .category-search input::placeholder{color:var(--muted)}
 :root[data-mode=light] .icon-workshop .is-board{background:repeating-conic-gradient(#edeaf0 0 25%,#cfcbd5 0 50%) 0 0/20px 20px}
+
+#gazeta-btn{z-index:10}
+#installed-version{font:600 13px/1.3 ui-monospace,monospace;color:var(--accent)}
+.rename-category{width:min(400px,92vw);padding:20px;border-radius:16px;background:var(--panel-bg);color:var(--text)}
+.rename-category form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rename-category :is(input,label){grid-column:1/-1;min-width:0}
+.rename-category :is(input,select){display:block;min-width:0;width:100%;font:inherit;background:var(--raised);color:var(--text);padding:10px;border:1px solid var(--panel-border);border-radius:10px}
+.rename-category select{margin-top:7px}
+.filter-order-block.group-drop>.grp-bar{background:var(--btn-hover);outline:2px solid var(--accent);border-radius:5px}
+.cat-row.drop-before{box-shadow:-3px 0 var(--accent)}
+.cat-row.drop-after{box-shadow:3px 0 var(--accent)}
+#backdrop-editor .bg-stage{align-self:start;position:sticky;top:0}
+#backdrop-editor .brush-cursor{position:absolute;pointer-events:none;border:1px solid white;box-shadow:0 0 0 1px #191521;transform:translate(-50%,-50%);border-radius:50%}
+.bg-flips{display:flex;gap:6px}
+.bg-flips button{flex:1}
+#backdrop-editor .bg-flips button[aria-pressed=true]{border-color:var(--accent);background:var(--btn-hover)}
+.bg-brush{display:grid;min-width:0;gap:8px}
+#backdrop-editor .bg-brush select{width:100%;min-width:0}
+#backdrop-editor .bg-options{gap:7px}
+#backdrop-editor .bg-options :is(select,button){padding:6px}
+@media(max-width:550px){#backdrop-editor .bg-stage{z-index:2}}
+.icon-workshop .is-inspector .is-merge{flex:none;font:600 11px 'Segoe UI';margin:0 6px 6px;padding:6px 2px;border:1px solid var(--is-edge);border-radius:5px;color:var(--is-text);background:var(--is-input);cursor:pointer}
+.icon-workshop .is-inspector .is-merge:disabled{opacity:.45;cursor:default}

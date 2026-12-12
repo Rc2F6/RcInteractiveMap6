@@ -297,7 +297,7 @@ export function createIconStudio(host, onChange = () => {}) {
             <label>Непрозрачность <input type="number" min="0" max="100" step="1" aria-label="Непрозрачность слоя">%</label>
             <input type="range" min="0" max="100" step="1" aria-label="Изменить непрозрачность слоя">
           </div>
-          <div class="is-layer-list" aria-label="Список слоёв"></div><div class="is-layer-actions" role="toolbar" aria-label="Действия со слоями"></div>
+          <div class="is-layer-list" aria-label="Список слоёв"></div><div class="is-layer-actions" role="toolbar" aria-label="Действия со слоями"></div><button type="button" class="is-merge" title="Объединить видимые слои · Ctrl+Shift+E">Объединить видимые</button>
         </section>
       </aside>
     </div>`
@@ -539,6 +539,8 @@ export function createIconStudio(host, onChange = () => {}) {
     row.append(eye,choose,lock)
     return row
   }
+  const merge = $('.is-merge')
+  merge.onclick = beforeLayerAction(() => { doc.mergeVisible(); canvas.focus({preventScroll:true}) })
   const layerActions = [
     ['plus','Новый слой', () => doc.add()], ['import','Импортировать изображение как слой', () => host.dispatchEvent(new Event('importlayer'))],
     ['copy','Дублировать слой', () => doc.duplicate()], ['up','Поднять слой', () => doc.reorder(doc.activeId,1)],
@@ -609,6 +611,9 @@ export function createIconStudio(host, onChange = () => {}) {
     layerActions.forEach(button => { button.disabled = !enabled })
     layerActions[3].disabled = !active || idx === layers.length - 1 || active.locked
     layerActions[4].disabled = !active || idx === 0 || active.locked
+    const visible = layers.filter(layer=>layer.visible)
+    merge.disabled = !enabled || visible.length < 2 || visible.some(layer=>layer.locked)
+    merge.title = visible.some(layer=>layer.locked) ? 'Снимите блокировку видимых слоёв' : 'Объединить видимые слои · Ctrl+Shift+E'
     layerActions[5].disabled = !active || layers.length === 1 || active.locked
     undo.disabled = !enabled || !doc.canUndo
     redo.disabled = !enabled || !doc.canRedo
@@ -653,6 +658,7 @@ export function createIconStudio(host, onChange = () => {}) {
       if (event.code === 'KeyT') action = () => menuItems.get('scale').click()
       else if (event.code === 'KeyZ') action = () => history(event.shiftKey ? 'redo' : 'undo')
       else if (event.code === 'KeyY') action = () => history('redo')
+      else if (event.code === 'KeyE' && event.shiftKey) action = () => merge.click()
       else if (event.code === 'KeyJ' && !event.shiftKey) action = beforeLayerAction(() => doc.duplicate())
       else if (event.code === 'KeyN' && event.shiftKey) action = beforeLayerAction(() => doc.add())
       else if (!event.shiftKey) {

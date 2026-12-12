@@ -7,7 +7,7 @@ import {dirname, extname, join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {promisify} from 'node:util'
 import {registerBackupHandlers} from './atlas-backup.mjs'
-import {downloadUpdate, findUpdate, upToDate} from './atlas-update.mjs'
+import {downloadUpdate, findUpdate} from './atlas-update.mjs'
 import {discover} from './discovery.mjs'
 import { appendFileSync } from 'node:fs'
 const runtimeLogFile = join(process.cwd(), 'app_runtime.log')
@@ -587,7 +587,7 @@ if (!app.requestSingleInstanceLock()) {
       }
       let status = 'Проверка обновлений…'
       const report = message => { status = message }
-      ipcMain.handle('update:status', () => status === upToDate ? status : 'v' + version + ' · ' + status)
+      ipcMain.handle('update:status', () => status)
       let busy = false
       async function check() {
         if (busy) return

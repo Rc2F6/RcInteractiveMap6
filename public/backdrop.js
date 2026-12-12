@@ -82,7 +82,11 @@ function render(c,img,o) {
   const k=Math.min(w/img.width,h/img.height)*o.scale/100
   const x=w*o.x-img.width*k/2,y=h*o.y-img.height*k/2
   g.save()
-  g.drawImage(img,x,y,img.width*k,img.height*k)
+  g.save()
+  g.translate(x + (o.flipX ? img.width*k : 0),y + (o.flipY ? img.height*k : 0))
+  g.scale(o.flipX ? -1 : 1,o.flipY ? -1 : 1)
+  g.drawImage(img,0,0,img.width*k,img.height*k)
+  g.restore()
   g.globalCompositeOperation='destination-in'
   for(const [side,a,b,u,v] of [['top',0,0,0,h/4],['bottom',0,h,0,h*.75],['left',0,0,w/4,0],['right',w,0,w*.75,0]]){
     if(!o[side]) continue
@@ -109,7 +113,14 @@ export async function initBackdrop(db,get,set) {
   layer.setAttribute('aria-hidden','true')
   sidebar.prepend(layer)
   const key='atlas.sidebar.background', trees=palms()
-  let saved=defaults(), custom, display=trees
+  let saved=defaults(), custom, pristine, display=trees
+  async function fromBlob(blob) {
+    const bmp=await createImageBitmap(blob)
+    const image=canvas(bmp.width,bmp.height)
+    image.getContext('2d').drawImage(bmp,0,0)
+    bmp.close()
+    return image
+  }
   function refresh(){
     layer.height=Math.round(600*sidebar.clientHeight/(sidebar.clientWidth||390))||1100
     layer.dataset.art=saved.kind
@@ -120,10 +131,8 @@ export async function initBackdrop(db,get,set) {
   try {
     const data=await db('progress','readonly',store=>store.get(key))
     if(data?.picture){
-      const bmp=await createImageBitmap(data.picture)
-      custom=canvas(bmp.width,bmp.height)
-      custom.getContext('2d').drawImage(bmp,0,0)
-      bmp.close()
+      custom=await fromBlob(data.picture)
+      pristine=data.original ? await fromBlob(data.original) : custom
     }
     if(data) saved=data.options
     display=processImage(saved.kind==='custom'?custom:trees,saved.style)
@@ -140,30 +149,54 @@ export async function initBackdrop(db,get,set) {
       <label>Размер <output></output><input name="scale" type="range" min="10" max="400"></label>
       <label>Непрозрачность <output></output><input name="opacity" type="range" min="0" max="100"></label>
       <fieldset><legend>Затухание</legend><label><input type="checkbox" name="top">Сверху</label><label><input type="checkbox" name="bottom">Снизу</label><label><input type="checkbox" name="left">Слева</label><label><input type="checkbox" name="right">Справа</label></fieldset>
+      <div class="bg-flips"><button id="bg-flip-x" title="Отразить по горизонтали">↔ Гориз.</button><button id="bg-flip-y" title="Отразить по вертикали">↕ Верт.</button></div>
+      <div class="bg-brush"><select id="bg-tool" aria-label="Инструмент"><option value="move">Перемещение</option><option value="erase">Ластик</option><option value="restore">Кисть восстановления</option></select>
+      <label>Размер кисти <output>20</output><input id="bg-diameter" type="range" min="1" max="100" value="20"></label></div>
       <label><input type="checkbox" id="bg-erase"> Удалить фон по щелчку</label>
       <label>Допуск <output></output><input name="tolerance" type="range" min="0" max="150" value="38"></label>
       <button id="bg-center">По центру</button>
       <button id="bg-reset">Сбросить правки</button>
-      <small>Перетащите картинку в окне слева. Для удаления щёлкните по цвету фона.</small>
+      <small>Края притягиваются к рамке. Удерживайте Alt для точного перемещения.</small>
       <span role="alert"></span>
     </div></div><footer><button id="bg-cancel">Отмена</button><button id="bg-apply">Применить</button></footer>`
     document.body.append(dialog)
     const q=s=>dialog.querySelector(s), preview=canvas(600,layer.height)
     q('.bg-stage').append(preview)
     const file=q('[type=file]'), erase=q('#bg-erase'), error=q('[role=alert]')
-    let o={...saved}, original=custom, base, processed, frame, drag
+    const tool=q('#bg-tool'), diameter=q('#bg-diameter')
+    const cursor=document.createElement('i')
+    cursor.className='brush-cursor'
+    cursor.hidden=true
+    q('.bg-stage').append(cursor)
+    let o={...saved}, original=pristine, edited=custom, base, processed, frame, drag, dirty=false
+    const brushing=()=>tool.value!=='move'
+    function flip(axis){
+      o[axis]=!o[axis]
+      paint()
+    }
+    q('#bg-flip-x').onclick=()=>flip('flipX')
+    q('#bg-flip-y').onclick=()=>flip('flipY')
     function paint(){
       preview.dataset.art=o.kind
-      preview.style.opacity=erase.checked?1:o.opacity/100
-      preview.style.cursor=erase.checked?'crosshair':'move'
-      frame=render(preview,processed,o)
+      preview.style.opacity=erase.checked||brushing()?1:o.opacity/100
+      preview.style.cursor=erase.checked||brushing()?'crosshair':'move'
+      diameter.disabled=!brushing()
+      diameter.previousElementSibling.value=diameter.value
+      q('#bg-flip-x').setAttribute('aria-pressed',String(!!o.flipX))
+      q('#bg-flip-y').setAttribute('aria-pressed',String(!!o.flipY))
+      frame=render(preview,brushing() || erase.checked ? base : processed,
+        brushing() || erase.checked ? {...o,left:false,right:false,top:false,bottom:false} : o)
     }
     function rebuild(){
       processed=processImage(base,o.style)
       paint()
     }
     function reset(){
-      const source=o.kind==='custom'?original:trees
+      const source=o.kind==='custom'?edited:trees
+      dirty=false
+      tool.value='move'
+      tool.disabled=o.kind!=='custom'
+      cursor.hidden=true
       base=canvas(source.width,source.height)
       base.getContext('2d').drawImage(source,0,0)
       erase.checked=false
@@ -179,9 +212,12 @@ export async function initBackdrop(db,get,set) {
     reset()
     dialog.oninput=e=>{
       const el=e.target, name=el.name
+      if(el===tool) erase.checked=false
+      if(el===erase) tool.value='move'
       if(!name) return paint()
       if(el.type==='range') el.previousElementSibling.value=el.value+(name==='tolerance'?'':'%')
       if(name==='kind'){
+        if(o.kind==='custom' && dirty) edited=base
         o={...defaults(),kind:el.value}
         reset()
         return
@@ -198,6 +234,7 @@ export async function initBackdrop(db,get,set) {
         const k=Math.min(1,1600/Math.max(bmp.width,bmp.height))
         original=canvas(Math.max(1,Math.round(bmp.width*k)),Math.max(1,Math.round(bmp.height*k)))
         original.getContext('2d').drawImage(bmp,0,0,original.width,original.height)
+        edited=original
         bmp.close()
         o={...defaults(),kind:'custom',opacity:35}
         error.textContent=''
@@ -205,37 +242,80 @@ export async function initBackdrop(db,get,set) {
       }catch{error.textContent='Не удалось открыть изображение.'}
       file.value=''
     }
+    function sourcePoint(e,r){
+      const x=((e.clientX-r.left)*preview.width/r.width-frame.x)/frame.k
+      const y=((e.clientY-r.top)*preview.height/r.height-frame.y)/frame.k
+      return [o.flipX ? base.width-x : x,o.flipY ? base.height-y : y]
+    }
+    function stroke(e){
+      const [x,y]=sourcePoint(e,drag.r)
+      const radius=Number(diameter.value)*preview.width/(2*drag.r.width*frame.k)
+      const g=base.getContext('2d')
+      const [a,b]=drag.last || [x,y]
+      const length=Math.hypot(x-a,y-b)
+      g.save()
+      g.beginPath()
+      if(length){
+        const dx=radius*(y-b)/length,dy=radius*(a-x)/length
+        g.moveTo(a+dx,b+dy);g.lineTo(x+dx,y+dy);g.lineTo(x-dx,y-dy);g.lineTo(a-dx,b-dy);g.closePath()
+      }
+      g.moveTo(x+radius,y)
+      g.arc(x,y,radius,0,Math.PI*2)
+      g.clip()
+      g.clearRect(0,0,base.width,base.height)
+      if(tool.value==='restore') g.drawImage(original,0,0)
+      g.restore()
+      drag.last=[x,y]
+      dirty=true
+      paint()
+    }
+    function snap(value,extent,pixels,free){
+      const edges=[extent/2,1-extent/2]
+      const closest=edges.sort((a,b)=>Math.abs(value-a)-Math.abs(value-b))[0]
+      if(!free && Math.abs(value-closest)*pixels<=9) return closest
+      return Math.max(Math.min(0,1-extent/2),Math.min(Math.max(1,extent/2),value))
+    }
     preview.onpointerdown=e=>{
-      if(!frame) return
+      if(!frame || e.button!==0) return
       const r=preview.getBoundingClientRect()
       if(erase.checked){
-        removeColor(base,Math.floor(((e.clientX-r.left)*preview.width/r.width-frame.x)/frame.k),
-          Math.floor(((e.clientY-r.top)*preview.height/r.height-frame.y)/frame.k),+q('[name=tolerance]').value)
+        const [x,y]=sourcePoint(e,r)
+        removeColor(base,Math.floor(x),Math.floor(y),+q('[name=tolerance]').value)
+        dirty=true
         rebuild()
         return
       }
       preview.setPointerCapture(e.pointerId)
       drag={x:e.clientX,y:e.clientY,left:o.x,top:o.y,r}
+      if(brushing()) stroke(e)
     }
     preview.onpointermove=e=>{
+      if(brushing()){
+        const r=preview.getBoundingClientRect()
+        cursor.hidden=false
+        cursor.style.cssText='width:'+diameter.value+'px;height:'+diameter.value+'px;left:'+(e.clientX-r.left)+'px;top:'+(e.clientY-r.top)+'px'
+      }
       if(!drag) return
-      o.x=Math.max(0,Math.min(1,drag.left+(e.clientX-drag.x)/drag.r.width))
-      o.y=Math.max(0,Math.min(1,drag.top+(e.clientY-drag.y)/drag.r.height))
+      if(brushing()) return stroke(e)
+      o.x=snap(drag.left+(e.clientX-drag.x)/drag.r.width,base.width*frame.k/preview.width,drag.r.width,e.altKey)
+      o.y=snap(drag.top+(e.clientY-drag.y)/drag.r.height,base.height*frame.k/preview.height,drag.r.height,e.altKey)
       paint()
     }
-    preview.onlostpointercapture=()=>{drag=null}
+    preview.onpointerleave=()=>{cursor.hidden=true}
+    preview.onlostpointercapture=()=>{drag=null;if(brushing()) rebuild()}
     q('#bg-center').onclick=()=>{o.x=o.y=.5;paint()}
-    q('#bg-reset').onclick=()=>{o={...defaults(),kind:o.kind};reset()}
+    q('#bg-reset').onclick=()=>{if(o.kind==='custom') edited=original;o={...defaults(),kind:o.kind};reset()}
     q('#bg-cancel').onclick=()=>dialog.close()
     dialog.onclose=()=>dialog.remove()
     q('#bg-apply').onclick=async()=>{
       dialog.inert=true
       dialog.oncancel=e=>e.preventDefault()
       try{
-        const image=o.kind==='custom'?base:original
-        const picture=image?await new Promise(resolve=>image.toBlob(resolve)):null
-        if(image&&!picture) throw Error()
-        await db('progress','readwrite',store=>store.put({options:o,picture},key))
+        const image=o.kind==='custom'&&dirty?base:edited
+        const encode=source=>source ? new Promise((resolve,reject)=>source.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG')))) : null
+        const [raw,picture]=await Promise.all([encode(original!==image?original:null),encode(image)])
+        await db('progress','readwrite',store=>store.put({options:o,picture,original:raw},key))
+        pristine=original
         saved=o
         custom=image
         display=processed

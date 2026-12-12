@@ -121,6 +121,16 @@ export function createIconDocument(canvas, onChange = () => {}) {
       copy.name = original.name + ' — копия'
       insert(copy)
     },
+    mergeVisible() {
+      const visible = layers.filter(layer => layer.visible)
+      if (visible.length < 2 || visible.some(layer => layer.locked)) return
+      const merged = newLayer('Объединённый слой')
+      composite(merged.canvas.getContext('2d'))
+      remember()
+      layers = layers.flatMap(layer => layer === visible.at(-1) ? [merged] : layer.visible ? [] : [layer])
+      activeId = merged.id
+      render()
+    },
     remove() {
       if (layers.length < 2 || this.active.locked) return
       remember()
