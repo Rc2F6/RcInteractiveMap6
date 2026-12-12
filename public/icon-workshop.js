@@ -218,10 +218,22 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
     void open(icons.find(icon => !id || (icon.source || 'atlas') === id))
   }
 
+  function regroupGallery() {
+    if (workshop.iconOrder?.all) {
+      const sets = getSets()
+      const rank = new Map(sets.map(([id], i)=>[id,i]))
+      const position = icon => rank.get(icon.source || 'atlas') ?? Infinity
+      workshop.iconOrder.all = sortedIcons(icons, workshop, sets)
+        .sort((a,b)=>position(a)-position(b)).map(icon=>icon.key)
+    }
+    renderGallery()
+  }
+
   function reorderSet(id, before, after = false) {
     const order = getSets().map(([key]) => key).filter(key => key !== id)
     order.splice(order.indexOf(before) + Number(after), 0, id)
     workshop.setOrder = order
+    regroupGallery()
     void write()
     renderSets()
   }
@@ -281,6 +293,7 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
           if (!dragging?.set) return
           e.preventDefault()
           workshop.setOrder = dragging.preview.finish().map(item => item.dataset.setId).filter(Boolean)
+          regroupGallery()
           dragging = null
           renderSets()
           void write()
@@ -297,9 +310,8 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
   dialog.addEventListener('pointerdown', e => { if (!e.target.closest('.work-set-box')) closeSetList() })
 
   function orderedIcons() {
-    const order = new Map((workshop.iconOrder?.[set || 'all'] || []).map((id, index) => [id, index]))
-    return icons.filter(icon => !set || (icon.source || 'atlas') === set)
-      .sort((a, b) => (order.get(a.key) ?? Infinity) - (order.get(b.key) ?? Infinity))
+    return sortedIcons(icons, workshop, getSets(), set)
+
   }
 
   function renderGallery() {
@@ -393,6 +405,13 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
     let i = 0
     const order = orderedIcons().map(item => shown.has(item.key) ? visible[i++] : item.key)
     ;(workshop.iconOrder ||= {})[set || 'all'] = order
+    if (!set) {
+      const positions = new Map(order.map((key,i)=>[key,i]))
+      for (const [id] of getSets()) {
+        workshop.iconOrder[id] = icons.filter(icon => (icon.source || 'atlas') === id)
+          .sort((a,b)=>positions.get(a.key)-positions.get(b.key)).map(icon=>icon.key)
+      }
+    }
     dragging = null
     renderGallery()
     void write()
@@ -547,4 +566,28 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
   dialog.showModal()
   void open(initial)
   grid.querySelector('[aria-pressed="true"]')?.scrollIntoView({block: 'nearest'})
+}
+
+// A set owns its internal order. An explicit mixed gallery keeps its slots.
+export function sortedIcons(icons, workshop, sets, set = '') {
+  const orders = workshop.iconOrder || {}
+  const rank = ids => new Map((ids || []).map((id,i)=>[id,i]))
+  const all = rank(orders.all)
+  const source = icon => icon.source || 'atlas'
+  const compare = map => (a,b) => (map.get(a.key) ?? Infinity) - (map.get(b.key) ?? Infinity)
+  const groups = new Map(sets.map(([id])=>[id,[]]))
+  const list = icons.filter(icon => !set || source(icon) === set).sort(compare(all))
+  for (const icon of list) {
+    const id = source(icon)
+    if (!groups.has(id)) groups.set(id, [])
+    groups.get(id).push(icon)
+  }
+  for (const [id, members] of groups) members.sort(compare(rank(orders[id])))
+  if (set || !all.size) return [...groups.values()].flat()
+  const offsets = new Map()
+  return list.map(icon => {
+    const id = source(icon), index = offsets.get(id) || 0
+    offsets.set(id, index+1)
+    return groups.get(id)[index]
+  })
 }

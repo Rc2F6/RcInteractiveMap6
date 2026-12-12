@@ -1034,3 +1034,60 @@ dialog::backdrop { background: #0009; }
 :root:not([data-theme=pink])[data-theme] :is(.is-transform-frame .is-rotate,.work-footer [data-save],.icon-picker-grid:not(.work-gallery *)>button[aria-pressed=true]) {background:var(--accent)!important;border-color:var(--accent)}
 :root:not([data-theme=pink])[data-theme] .work-footer [data-save]:hover {background:var(--heading)!important}
 :root:not([data-theme=pink])[data-theme] .popup-found input {accent-color:var(--accent)}
+
+#filter-background{position:absolute;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%}
+.appearance-row,#backdrop-editor footer{display:flex;gap:10px}
+.appearance-row>*{flex:1;min-width:0}
+#backdrop-editor{background:var(--panel-bg);color:inherit;padding:20px;border:1px solid var(--panel-border);border-radius:20px;width:min(620px,95vw);max-height:94dvh;box-shadow:0 18px 64px #08051c80}
+#backdrop-editor::backdrop{background:#08051c99;backdrop-filter:blur(5px)}
+#backdrop-editor h2{margin:0 0 14px;color:var(--heading);font-size:20px}
+.bg-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.bg-stage{align-self:center;display:grid;justify-items:center}
+.bg-stage canvas{background:none;width:auto;height:auto;max-width:100%;max-height:64vh}
+.bg-stage{background:var(--panel-bg);border-radius:14px;border:1px solid var(--panel-border);overflow:hidden}
+.bg-options{display:grid;gap:9px;font-size:13px;align-content:center}
+.bg-options output{float:right;font-variant-numeric:tabular-nums}
+.bg-options input[type=range]{display:block;width:100%;accent-color:var(--accent)}
+.bg-options fieldset{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--panel-border);border-radius:10px}
+#backdrop-editor :is(button,select),.appearance-row :is(button,select){background:var(--btn-bg);border:1px solid var(--panel-border);border-radius:10px;padding:9px;color:inherit;font:inherit;cursor:pointer}
+#backdrop-editor button:hover,.appearance-row button:hover{background:var(--btn-hover)}
+#backdrop-editor footer{justify-content:flex-end;margin-top:14px}
+#backdrop-editor #bg-apply{background:var(--accent);color:var(--contrast,#211427);font-weight:600}
+@media(max-width:550px){.bg-columns{grid-template-columns:1fr}.bg-stage canvas{max-height:32vh}}
+:root[data-mode=dark][data-theme]{
+ --panel-bg:linear-gradient(155deg,hsl(var(--theme-hue) 21% 16%),#101019);
+ --theme-panel:#21212e;--theme-dark:#101019;--theme-raised:#22222e;--theme-edge:#414153
+}
+
+:root[data-mode=dark] :is(#filter-background,.bg-stage canvas)[data-art=palms]{filter:invert(1)}
+:root[data-mode=light][data-theme]{
+ color-scheme:light;--contrast:white;--panel-bg:linear-gradient(160deg,#fff,hsl(var(--theme-hue) 55% 92%));
+ --panel-border:hsl(var(--theme-hue) 35% 75%);--accent:hsl(var(--theme-hue) 68% 33%);--heading:#241c34;
+ --group-title:var(--accent);--btn-bg:hsl(var(--theme-hue) 50% 82% / .37);--btn-hover:hsl(var(--theme-hue) 60% 76% / .6);
+ --theme-panel:#faf8fd;--theme-dark:#f8f7fb;--theme-raised:#eeeaf2;--theme-edge:#c2bccb;--theme-selection:hsl(var(--theme-hue) 62% 86%);
+}
+:root[data-mode=light] :is(#atlas-sidebar,#backdrop-editor,.popup,.icon-workshop,.work-prompt,.nav button,#sidebar-toggle){
+ color:#242034!important;background:var(--panel-bg)!important;text-shadow:none
+}
+:root[data-mode=light] :is(#atlas-sidebar,#backdrop-editor,.popup,.icon-workshop,.work-prompt) :is(button,input:not([type=color]),select,textarea,label,h3,small,.cat-count,.cat-name,.is-layer-name,.is-btn){
+ color:#282138!important;text-shadow:none!important
+}
+:root[data-mode=light] :is(#atlas-sidebar,.popup,.icon-workshop,.work-prompt) :is(input:not([type=color],[type=range]),select,textarea,button:not(.cat-icon-button,.cat-item,.filter-drag-handle,.is-swatch,.link-btn,[data-theme]),.progress-row,.is-inspector,.is-rail,.work-footer,.work-library,.is-viewbar,.is-topbar,.is-layer-row){
+ background-color:#ffffffb8!important;border-color:#ccc3d4!important
+}
+:root[data-mode=light] :is(#atlas-sidebar,.icon-workshop,.popup) :is(button.active,button[aria-pressed=true]:not([data-theme]),button:hover,.is-chosen){
+ background:var(--theme-selection)!important;border-color:var(--accent)!important
+}
+:root[data-mode=light] :is(#atlas-sidebar,.icon-workshop,.popup) input::placeholder{color:#62596c}
+:root[data-mode=light] .icon-workshop .icon-studio{--is-muted:#62596c;--is-panel:#f5f3fa;--is-input:#fff;--is-edge:#cbc4d4;--is-active:var(--accent)}
+:root[data-mode=light] #theme-colors button[aria-pressed=true]{outline-color:var(--accent)}
+
+:root[data-mode=light] #atlas-sidebar :is(.hint,#update-status,p){color:#514858}
+:root[data-mode=light] .icon-workshop{--work-muted:#564c60!important;--work-line:#ccc3d4!important}
+:root[data-mode=light] .icon-workshop .icon-studio{--is-text:#272033}
+:root[data-mode=light] #backdrop-editor #bg-apply{color:white!important}
+:root[data-mode=light] #atlas-sidebar .cat-item{background:var(--btn-bg)}
+:root[data-mode=light] #atlas-sidebar .cat-item:hover{background:var(--btn-hover)}
+.bg-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.bg-stage{min-width:0;grid-template-columns:minmax(0,1fr)}
+@media(max-width:550px){.bg-columns{grid-template-columns:minmax(0,1fr)}}

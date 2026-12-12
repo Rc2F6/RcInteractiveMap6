@@ -20,7 +20,8 @@ window.addEventListener('unhandledrejection', (ev) => {
 })
 
 import {loadReferenceMap} from './reference-map.js'
-import {showIconWorkshop} from './icon-workshop.js'
+import {initBackdrop} from './backdrop.js'
+import {showIconWorkshop, sortedIcons} from './icon-workshop.js'
 
 const get = id => document.getElementById(id)
 const canvas = get('map')
@@ -508,6 +509,7 @@ function updateSidebar(collapsed) {
 }
 
 function initAppearance() {
+  initBackdrop(mapDatabase, storageGet, storageSet)
   const choices = [
     ['pink', 'Розовая', 'Pink', 332], ['violet', 'Фиолетовая', 'Violet', 264],
     ['blue', 'Синяя', 'Blue', 211], ['teal', 'Бирюзовая', 'Teal', 174],
@@ -2999,16 +3001,7 @@ function openIconPicker(x, y, onPick, onCancel = () => draw(), currentIconKey = 
   }
   const renderIcons = () => {
     grid.replaceChildren()
-    const visible = []
-    for (const icon of icons) {
-      if (source.value && (icon.source || 'atlas') !== source.value) continue
-      visible.push(icon)
-    }
-    const customOrder = iconWorkshop.iconOrder?.[source.value || 'all'] || []
-    visible.sort((a, b) => {
-      const firstIndex = customOrder.indexOf(a.key), secondIndex = customOrder.indexOf(b.key)
-      return (firstIndex < 0 ? customOrder.length : firstIndex) - (secondIndex < 0 ? customOrder.length : secondIndex)
-    })
+    const visible = sortedIcons(icons, iconWorkshop, iconSets(), source.value)
     for (const icon of visible) {
       const button = document.createElement('button')
       button.type = 'button'

@@ -83,6 +83,7 @@ const assets = new Map([
   ['/reference-map/heatmaps.json', 'reference-map/heatmaps.json'],
   ['/', 'index.html'],
   ['/app.js', 'app.js'],
+  ['/backdrop.js', 'backdrop.js'],
   ['/icon-workshop.js', 'icon-workshop.js'],
   ['/icon-studio.js', 'icon-studio.js'],
   ['/icon-document.js', 'icon-document.js'],
