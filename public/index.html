@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="atlas-version" content="1.7.0">
+  <meta name="atlas-version" content="1.8.0">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Леонида · Атлас GTA VI</title>
   <link rel="icon" href="./leonida-icon.ico" type="image/x-icon" sizes="any">
@@ -10,6 +10,22 @@
   <link rel="stylesheet" href="./icon-studio.css">
 </head>
 <body>
+  <dialog id="theme-editor" class="theme-window">
+    <header><h2>Редактор темы</h2><button aria-label="Закрыть" type="button">×</button></header>
+  </dialog>
+  <dialog id="color-editor" class="theme-window">
+    <header><h2>Цвет темы</h2><button aria-label="Закрыть" type="button">×</button></header>
+  </dialog>
+  <dialog id="custom-tone" class="theme-window">
+    <header><h2>Свой цвет</h2><button aria-label="Закрыть" type="button">×</button></header>
+    <div class="is-palette">
+      <div class="is-color-head"><input type="color" aria-label="Цвет"><input class="is-hex" aria-label="HEX" maxlength="7"></div>
+      <div class="is-color-field"><i></i></div>
+      <input class="is-hue" type="range" min="0" max="359" aria-label="Тон">
+      <div class="is-rgb"><label>R<input type="number" min="0" max="255"></label><label>G<input type="number" min="0" max="255"></label><label>B<input type="number" min="0" max="255"></label></div>
+    </div>
+    <button id="apply-tone">Применить</button>
+  </dialog>
   <main>
     <aside class="sidebar" id="atlas-sidebar">
       <div class="brand">
@@ -95,7 +111,8 @@
           <button id="backup-save" type="button">Сохранить</button>
           <button id="backup-load" type="button">Загрузить</button>
         </div>
-        <button id="edit-icons" type="button">Редактировать иконки</button>
+        <button id="edit-icons" type="button">Редактор иконок</button>
+        <button type="button" id="theme-editor-open">Редактор темы</button>
         <div class="settings-appearance">
           <button id="theme-toggle" type="button" aria-expanded="false" aria-controls="theme-colors">
             <span class="theme-dot"></span><span id="theme-label">Цвет темы</span>
@@ -105,7 +122,7 @@
           </button>
         </div>
         <div id="theme-colors" hidden></div>
-        <div class="appearance-row"><select id="brightness" aria-label="Режим оформления"><option value="classic">Классическая</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select><button id="backdrop-open">Фон фильтра</button></div>
+        <div class="appearance-row"><select id="brightness" aria-label="Режим оформления"><option value="classic">Классический</option><option value="dark">Тёмный</option><option value="light">Светлый</option></select><button id="backdrop-open">Редактор фона</button></div>
         <p id="update-status" class="hint" role="status" hidden></p>
         <p id="backup-status" class="hint" role="status"></p>
       </section>

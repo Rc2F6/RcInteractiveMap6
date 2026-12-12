@@ -443,6 +443,18 @@ export function createPaintTools({
     const original = read(ctx)
     if (id === 'copy' || id === 'cut') {
       clipboard = extract(original, selection)
+      const mark = event => {
+        event.preventDefault()
+        const copy = document.createElement('canvas')
+        copy.width = clipboard.w
+        copy.height = clipboard.h
+        copy.getContext('2d').putImageData(new ImageData(clipboard.data,copy.width,copy.height),0,0)
+        event.clipboardData.setData('text/html','<img src="' + copy.toDataURL() + '">')
+        event.clipboardData.setData('application/x-atlas-pixels','1')
+      }
+      document.addEventListener('copy',mark,{once:true})
+      try { document.execCommand('copy') }
+      finally { document.removeEventListener('copy',mark) }
       notify()
       if (id === 'copy') return true
     }

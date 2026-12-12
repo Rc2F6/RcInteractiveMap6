@@ -413,7 +413,9 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
       }
     }
     dragging = null
+    const scroll = gallery.scrollTop
     renderGallery()
+    gallery.scrollTop = scroll
     void write()
   }
   grid.ondragend = () => { dragging?.preview.finish(); dragging = null; stopScroll() }

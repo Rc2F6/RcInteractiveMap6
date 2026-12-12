@@ -142,6 +142,7 @@ export async function initBackdrop(db,get,set) {
       <fieldset><legend>Затухание</legend><label><input type="checkbox" name="top">Сверху</label><label><input type="checkbox" name="bottom">Снизу</label><label><input type="checkbox" name="left">Слева</label><label><input type="checkbox" name="right">Справа</label></fieldset>
       <label><input type="checkbox" id="bg-erase"> Удалить фон по щелчку</label>
       <label>Допуск <output></output><input name="tolerance" type="range" min="0" max="150" value="38"></label>
+      <button id="bg-center">По центру</button>
       <button id="bg-reset">Сбросить правки</button>
       <small>Перетащите картинку в окне слева. Для удаления щёлкните по цвету фона.</small>
       <span role="alert"></span>
@@ -223,6 +224,7 @@ export async function initBackdrop(db,get,set) {
       paint()
     }
     preview.onlostpointercapture=()=>{drag=null}
+    q('#bg-center').onclick=()=>{o.x=o.y=.5;paint()}
     q('#bg-reset').onclick=()=>{o={...defaults(),kind:o.kind};reset()}
     q('#bg-cancel').onclick=()=>dialog.close()
     dialog.onclose=()=>dialog.remove()

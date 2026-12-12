@@ -42,7 +42,7 @@ function iconButton(id, label, click) {
   return button
 }
 
-function createPalette(panel) {
+export function createPalette(panel) {
   const field = panel.querySelector('.is-color-field')
   const marker = field.firstElementChild
   const hex = panel.querySelector('.is-hex')
@@ -656,7 +656,7 @@ export function createIconStudio(host, onChange = () => {}) {
       else if (event.code === 'KeyJ' && !event.shiftKey) action = beforeLayerAction(() => doc.duplicate())
       else if (event.code === 'KeyN' && event.shiftKey) action = beforeLayerAction(() => doc.add())
       else if (!event.shiftKey) {
-        const id = {KeyA:'select-all',KeyD:'deselect',KeyC:'copy',KeyX:'cut',KeyV:'paste'}[event.code]
+        const id = {KeyA:'select-all',KeyD:'deselect',KeyC:'copy',KeyX:'cut'}[event.code]
         if (id) action = () => { if (!menuItems.get(id).disabled) tools.command(id) }
       }
     } else if (!mod && !event.altKey && !event.shiftKey) {
@@ -673,6 +673,43 @@ export function createIconStudio(host, onChange = () => {}) {
     }
     if (action) { event.preventDefault(); event.stopPropagation(); action() }
   }
+  async function paste(event) {
+    if (!enabled || transform || event.target.closest('input,textarea,select,[contenteditable=true]')) return
+    const data = event.clipboardData
+    const file = [...data.files].find(f => f.type.startsWith('image/'))
+    const text = data.getData('text/plain').trim()
+    event.preventDefault()
+    if ((!file && !text) || data.getData('application/x-atlas-pixels')) {
+      if (tools.hasClipboard()) tools.command('paste')
+      return
+    }
+    const source = document.createElement('canvas')
+    source.width = source.height = 128
+    const g = source.getContext('2d')
+    if (file) {
+      const layer = doc.active
+      try {
+        const bitmap = await createImageBitmap(file)
+        const k = 128 / Math.max(bitmap.width,bitmap.height)
+        const w = bitmap.width*k, h = bitmap.height*k
+        g.drawImage(bitmap,(128-w)/2,(128-h)/2,w,h)
+        bitmap.close()
+      } catch { return }
+      if (!dialog.open || doc.active !== layer) return
+    } else {
+      const label = Array.from(text).slice(0,48).join('')
+      g.font = '100px "Segoe UI Emoji","Segoe UI Symbol",sans-serif'
+      g.fillStyle = palette.value
+      const m = g.measureText(label)
+      const k = 118 / Math.max(1,m.actualBoundingBoxRight+m.actualBoundingBoxLeft,m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)
+      g.translate(64,64)
+      g.scale(k,k)
+      g.fillText(label,(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)
+    }
+    tools.reset()
+    doc.add(file ? 'Из буфера' : text.slice(0,32),source)
+  }
+  dialog.addEventListener('paste', paste)
   dialog.addEventListener('keydown', keydown)
   ready = true
   activateTool('paint')
@@ -685,6 +722,7 @@ export function createIconStudio(host, onChange = () => {}) {
       tools.cancel()
       observer.disconnect()
       dialog.removeEventListener('pointerdown', dismissMenu)
+      dialog.removeEventListener('paste', paste)
       dialog.removeEventListener('keydown', keydown)
     },
   }

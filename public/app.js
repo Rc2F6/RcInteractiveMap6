@@ -20,6 +20,7 @@ window.addEventListener('unhandledrejection', (ev) => {
 })
 
 import {loadReferenceMap} from './reference-map.js'
+import {createPalette} from './icon-studio.js'
 import {initBackdrop} from './backdrop.js'
 import {showIconWorkshop, sortedIcons} from './icon-workshop.js'
 
@@ -195,6 +196,10 @@ const hmLabel = hm => (lang === 'en' && hm.label_en) ? hm.label_en : hm.label
 function cleanDesc(raw) {
   if (!raw) return ''
   return raw
+    .replace(/\s*\(Леонида-Кис\)/gi, '')
+    .replace(/оконечности Леонида-Кис/gi, 'оконечности архипелага')
+    .replace(/ в Леонида-Кис/gi, '')
+    .replace(/(?:\*\*)?Леонида-Кис(?:\*\*)?/gi, '')
     .replace(/\*\*/g, '')
     .replace(/\s*-\s*Цикл состояний\s*/gi, '')
     .trim()
@@ -517,8 +522,32 @@ function initAppearance() {
   ]
   const list = get('theme-colors')
   const toggle = get('theme-toggle')
+  const theme = get('theme-editor'), color = get('color-editor'), custom = get('custom-tone')
+  for (const dialog of [theme,color,custom]) dialog.querySelector('header button').onclick = () => dialog.close()
+  theme.append(toggle,get('backdrop-open'))
+  color.append(list,get('brightness'))
+  list.hidden = false
+  get('theme-editor-open').onclick = () => theme.showModal()
+  const palette = createPalette(custom.querySelector('.is-palette'))
+  const extra = document.createElement('button')
+  extra.dataset.theme = 'custom'
+  extra.setAttribute('aria-label','Свой цвет')
+  extra.title = 'Свой цвет'
+  extra.onclick = () => custom.showModal()
+  palette.set(storageGet('leonida.custom-tone') || '#e184b1')
   function select(id) {
+    const hex = storageGet('leonida.custom-tone') || '#e184b1'
+    palette.set(hex)
+    extra.style.setProperty('--swatch',id==='custom'?hex:'conic-gradient(#fc658a,#ffdc72,#6de3b7,#80adff,#c780fa,#fc658a)')
+    const root = document.documentElement
+    root.style.setProperty('--custom-tone',hex)
     const choice = choices.find(item => item[0] === id) || choices[0]
+    if (id === 'custom') {
+      root.dataset.theme = id
+      root.style.setProperty('--theme-hue',custom.querySelector('.is-hue').value)
+      for (const button of list.children) button.setAttribute('aria-pressed',String(button === extra))
+      return
+    }
     document.documentElement.dataset.theme = choice[0]
     document.documentElement.style.setProperty('--theme-hue', choice[3])
     for (const button of list.children) button.setAttribute('aria-pressed', String(button.dataset.theme === choice[0]))
@@ -536,11 +565,19 @@ function initAppearance() {
     }
     list.append(button)
   }
+  list.append(extra)
+  get('apply-tone').onclick = () => {
+    storageSet('leonida.custom-tone',palette.value)
+    storageSet('leonida.theme','custom')
+    select('custom')
+    custom.close()
+  }
   select(storageGet('leonida.theme'))
   toggle.onclick = () => {
-    list.hidden = !list.hidden
-    toggle.setAttribute('aria-expanded', String(!list.hidden))
+    color.showModal()
+    toggle.setAttribute('aria-expanded','true')
   }
+  color.onclose = () => toggle.setAttribute('aria-expanded','false')
 }
 
 function initUpdateUI() {
@@ -746,6 +783,19 @@ function openPopup(point) {
       heroImg.src = src
     }
     heroImg.onerror = showImage
+    heroLink.onclick = event => {
+      event.preventDefault()
+      const viewer = document.createElement('dialog')
+      viewer.className = 'photo-viewer'
+      const close = document.createElement('button')
+      close.textContent = '×'
+      close.setAttribute('aria-label', t('closeCard'))
+      viewer.append(heroImg.cloneNode(), close)
+      viewer.onclick = () => viewer.close()
+      viewer.onclose = () => viewer.remove()
+      document.body.append(viewer)
+      viewer.showModal()
+    }
     heroLink.append(heroImg)
     heroWrap.append(heroLink)
     showImage()
@@ -792,7 +842,7 @@ function openPopup(point) {
   cat.textContent = catLabel
   metaBar.append(cat)
 
-  if (point.region) {
+  if (point.region && !/^(leonida[-_ ]keys|леонида[- ]кис)$/i.test(point.region)) {
     const regEl = document.createElement('span')
     regEl.className = 'popup-region-pill'
     regEl.textContent = localizedRegion(point.region)
@@ -1048,31 +1098,12 @@ function draw() {
     const iconKey = markerIconKey(preview)
     const explicitIcon = Boolean(preview.icon_key || categoryIconOverrides.has(filterCategoryOf(preview)))
     const resolvedCat = resolveCategoryIconMeta(iconKey, explicitIcon)
-    const cpMeta = resolvedCat.meta || (!explicitIcon && point.kind === 'collectpin' ? uiData?.collectpinIcons?.[point.category] : null)
     const cpImg = getCollectpinIconImg(iconKey, explicitIcon)
     const icon = resolvedCat.sprite || (!explicitIcon && point.kind === 'reference' ? uiData?.iconMap?.[point.category] : null)
     const hasSprite = Boolean(icon && spriteImage?.naturalWidth)
-    const useBadgeMarker = Boolean(cpImg || cpMeta || point.kind === 'collectpin' || point.source === 'gtabase')
-    if (cpMeta?.composed && cpImg) {
+    if (cpImg) {
       const size = isSelected || isHovered ? 30 : 24
       context.drawImage(cpImg, x - size / 2, y - size / 2, size, size)
-    } else if (useBadgeMarker && (cpImg || cpMeta || hasSprite)) {
-      const drawSize = isSelected || isHovered ? 28 : 22
-      const r = drawSize / 2
-      context.beginPath()
-      context.arc(x, y, r, 0, Math.PI * 2)
-      context.fillStyle = cpMeta?.color || categoryColor(iconKey)
-      context.fill()
-      context.lineWidth = isSelected || isHovered ? 2.5 : 1.8
-      context.strokeStyle = isSelected || isHovered ? '#ffffff' : '#14091d'
-      context.stroke()
-      if (cpImg) {
-        const inner = Math.round(drawSize * 0.82)
-        context.drawImage(cpImg, x - inner / 2, y - inner / 2, inner, inner)
-      } else if (hasSprite) {
-        const inner = Math.round(drawSize * 0.78)
-        context.drawImage(spriteImage, icon.x, icon.y, icon.w, icon.h, x - inner / 2, y - inner / 2, inner, inner)
-      }
     } else if (hasSprite) {
       const drawSize = isSelected || isHovered ? 30 : 24
       context.drawImage(spriteImage, icon.x, icon.y, icon.w, icon.h, x - drawSize / 2, y - drawSize / 2, drawSize, drawSize)
@@ -1141,7 +1172,11 @@ function revealFilterCategory(category) {
   storageSet('leonida.sidebar-collapsed', '0')
   const section = (uiData?.sections || []).find(section =>
     (section.groups || []).some(group => (group.items || []).some(item => item.slug === category)))
-  collapsedSections.delete(section?.id || 'other-categories')
+  const template = filterMarkerTemplates()[category]
+  collapsedSections.delete(template?.filterSection || section?.id || 'other-categories')
+  for (const group of iconWorkshop.customSubsections?.[template?.filterSection] || []) {
+    if (filterHeadingKey({id:template.filterSection},group) === template.filterGroup) collapsedSections.delete(group.id)
+  }
   renderCategories()
   updateVisible()
 
@@ -1149,6 +1184,7 @@ function revealFilterCategory(category) {
   const row = panel.querySelector(`.cat-row[data-category="${CSS.escape(category)}"]`)
   if (!row) return
   panel.scrollTop += row.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12
+  row.animate([{outline:'3px solid var(--accent)',outlineOffset:'2px'}, {outline:'3px solid var(--accent)',outlineOffset:'2px',offset:.76}, {outline:'3px solid transparent',outlineOffset:'2px'}],2300)
   row.querySelector('.cat-item').focus({preventScroll: true})
 }
 
@@ -1291,7 +1327,7 @@ function categoryRow(slug, label, count, icon) {
     }, () => {
       if (activePoint) openPopup(activePoint)
       else draw()
-    }, categoryIconOverrides.get(slug)?.key || '')
+    }, categoryIconOverrides.get(slug)?.key || icon.dataset.swatchKey || icon.dataset.iconKey || slug)
   }
   const toggle = document.createElement('button')
   toggle.type = 'button'
@@ -1333,6 +1369,10 @@ function categoryFilterIcon(slug, item, icons) {
   const element = document.createElement('span')
   const meta = uiData?.collectpinIcons?.[slug]
   const src = resolveAsset(item?.iconSrc || meta?.src)
+  const resolved = resolveCategoryIconMeta(slug)
+  element.dataset.iconKey = icons.has(slug) ? slug : [...icons.values()].find(icon =>
+    (icon.src && resolveAsset(icon.src) === (src || resolveAsset(resolved.src))) ||
+    (icon.sprite && icon.sprite === resolved.sprite))?.key || slug
   element.className = 'cat-icon'
   if (src) {
     element.style.cssText = `background:${meta?.color || categoryColor(slug)} url('${src}') center / 100% 100%;border-radius:50%`
@@ -1557,19 +1597,17 @@ function makeFilterOrderable(parent, scope, entries) {
   }
 }
 
-function startSubsectionMarker(sectionId, groupKey) {
-  if ((!image && !reference) || !scale || !width || !height) return
-  const id = crypto.randomUUID()
-  const icon = getAllAvailableIcons()[0]
-  setMode(undefined)
-  startPinEditor({
-    id, kind: 'pin', name: '', name_en: '', category: icon?.key || 'custom_pin',
-    icon_key: icon?.key, filterCategory: 'custom-marker:' + id,
-    filterSection: sectionId, filterGroup: groupKey,
-    x: Math.max(0, Math.min(1, (canvas.clientWidth / 2 - left) / (scale * width))),
-    y: Math.max(0, Math.min(1, (canvas.clientHeight / 2 - top) / (scale * height))),
-    images: [], createdAt: new Date().toISOString(),
-  }, true)
+function createFilterCategory(sectionId, groupKey) {
+  editTextDialog(lang === 'ru' ? 'Название новой категории' : 'New category name', '', name => {
+    const slug = 'custom-marker:' + crypto.randomUUID()
+    const icon = getAllAvailableIcons()[0]?.key || 'custom_pin'
+    iconWorkshop.labels[slug] = name
+    rememberFilterMarker({kind:'pin',name,name_en:name,filterCategory:slug,filterSection:sectionId,
+      filterGroup:groupKey,category:icon,icon_key:icon})
+    allCategories.push(slug)
+    activeCategories.add(slug)
+    revealFilterCategory(slug)
+  })
 }
 
 function confirmFilterDeletion(event, sectionId, groupKey) {
@@ -1701,10 +1739,10 @@ function arrangeFilterSections(container) {
       addMarker.type = 'button'
       addMarker.className = 'link-btn add-subsection-marker'
       addMarker.textContent = '+'
-      addMarker.title = lang === 'ru' ? 'Добавить метку в подраздел' : 'Add marker to subsection'
+      addMarker.title = lang === 'ru' ? 'Добавить категорию' : 'Add category'
       addMarker.setAttribute('aria-label', addMarker.title)
       addMarker.oncontextmenu = event => confirmFilterDeletion(event, section.id, group.id)
-      addMarker.onclick = () => startSubsectionMarker(section.id, group.id)
+      addMarker.onclick = () => createFilterCategory(section.id, group.id)
       group.target.insertBefore(addMarker, group.target.querySelector('.filter-drag-handle'))
       const markers = points.filter(point => point.filterGroup === group.id && point.filterSection === section.id)
       const templates = Object.values(filterMarkerTemplates()).filter(point => point.filterGroup === group.id && point.filterSection === section.id)
@@ -2100,6 +2138,8 @@ function applyLanguage() {
   const settings = backupText()
   get('reset-found').textContent = t('resetFound')
   get('settings-tab').textContent = settings.settings
+  get('edit-icons').textContent = lang === 'ru' ? 'Редактор иконок' : 'Icon editor'
+  get('theme-editor-open').textContent = lang === 'ru' ? 'Редактор темы' : 'Theme editor'
   get('theme-label').textContent = lang === 'ru' ? 'Цвет темы' : 'Theme color'
   const checkTitle = lang === 'ru' ? 'Проверить обновления' : 'Check for updates'
   get('check-update').title = checkTitle
@@ -2351,6 +2391,7 @@ async function loadMap(id, remember = false) {
   allCategories = [...new Set([
     ...currentPlaces().map(filterCategoryOf),
     ...points.map(filterCategoryOf).filter(Boolean),
+    ...Object.keys(filterMarkerTemplates()),
     ...filterSlugs,
   ])].sort()
   filterKey = 'leonida.filters.v1.' + selectedMap
@@ -2856,6 +2897,7 @@ function getAllAvailableIcons() {
 
 function renderIconSwatch(iconItem, size = 26, lazy = false) {
   const wrap = document.createElement('span')
+  wrap.dataset.swatchKey = iconItem.key || ''
   wrap.style.cssText = `display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:50%;background:transparent;border:0;overflow:hidden;flex:0 0 auto;`
   if (iconItem.composed) {
     wrap.style.background = 'transparent'
@@ -2993,7 +3035,8 @@ function openIconPicker(x, y, onPick, onCancel = () => draw(), currentIconKey = 
       }
     }
     if (selectedButton) {
-      selectedButton.scrollIntoView({block: 'nearest', inline: 'nearest'})
+      const position = selectedButton.getBoundingClientRect()
+      grid.scrollTop += position.top - grid.getBoundingClientRect().top + (position.height - grid.clientHeight) / 2
       selectedButton.focus({preventScroll: true})
     } else {
       grid.querySelector('button')?.focus({preventScroll: true})
@@ -3019,7 +3062,7 @@ function openIconPicker(x, y, onPick, onCancel = () => draw(), currentIconKey = 
       grid.append(button)
     }
     grid.scrollTop = 0
-    highlightCurrent()
+    if (grid.isConnected) highlightCurrent()
   }
   source.onchange = renderIcons
   renderIcons()
@@ -3119,39 +3162,59 @@ function renderPinEditor() {
   const categoryLabel = document.createElement('label')
   categoryLabel.className = 'pin-category-label'
   categoryLabel.textContent = t('filterCategory')
-  const categorySelect = document.createElement('select')
-  if (personal) categorySelect.add(new Option(t('noCategory'), ''))
-  const seenCategories = new Set()
-  if (reference) {
-    for (const section of uiData?.sections || []) {
-      for (const group of section.groups || []) {
-        const options = document.createElement('optgroup')
-        options.label = `${filterHeadingName(section)} · ${filterHeadingName(section, group)}`
-        for (const item of group.items || []) {
-          if (seenCategories.has(item.slug)) continue
-          seenCategories.add(item.slug)
-          options.append(new Option(uName(item), item.slug))
-        }
-        if (options.children.length) categorySelect.append(options)
-      }
+  const categorySelect = document.createElement('button')
+  categorySelect.type = 'button'
+  categorySelect.className = 'choose-category'
+  const current = filterCategoryOf(draft)
+  categorySelect.textContent = current ? localizedCategory(current) : t('noCategory')
+  categorySelect.onclick = () => {
+    const dialog = document.createElement('dialog')
+    dialog.className = 'category-search'
+    dialog.innerHTML = '<header><input type="search" autofocus><button type="button">×</button></header><div></div>'
+    const search = dialog.querySelector('input'), list = dialog.querySelector('div')
+    search.placeholder = lang === 'ru' ? 'Поиск категории…' : 'Search categories…'
+    search.setAttribute('aria-label',search.placeholder)
+    dialog.querySelector('button').onclick = () => dialog.close()
+    dialog.onclose = () => dialog.remove()
+    const choices = new Map()
+    if (personal) choices.set('',t('noCategory'))
+    for (const slug of [...filterSlugs,...allCategories,...Object.keys(filterMarkerTemplates())]) {
+      if (slug && !iconWorkshop.deletedFilterCategories?.includes(slug)) choices.set(slug,localizedCategory(slug))
     }
-  }
-  const otherCategories = document.createElement('optgroup')
-  otherCategories.label = t('otherCategories')
-  for (const category of allCategories) {
-    if (!seenCategories.has(category)) otherCategories.append(new Option(localizedCategory(category), category))
-  }
-  if (otherCategories.children.length) categorySelect.append(otherCategories)
-  categorySelect.value = filterCategoryOf(draft) || ''
-  if (draft.filterGroup && draft.filterCategory && ![...categorySelect.options].some(option => option.value === draft.filterCategory)) {
-    categorySelect.add(new Option(iconWorkshop.labels?.[draft.filterCategory] || pName(draft) || t('myPin'), draft.filterCategory))
-    categorySelect.value = draft.filterCategory
-  }
-  categorySelect.onchange = () => {
-    if (personal) draft.filterCategory = categorySelect.value
-    else draft.category = categorySelect.value
-    iconButton.replaceChildren(renderIconSwatch(pinIcon(draft)))
-    draw()
+    const normalize = s => s.toLowerCase().replaceAll('ё','е').trim()
+    function render() {
+      list.replaceChildren()
+      const term = normalize(search.value)
+      for (const [slug,label] of choices) {
+        if (!normalize(label).includes(term)) continue
+        const button = document.createElement('button')
+        button.textContent = label
+        button.setAttribute('aria-pressed',String(slug === filterCategoryOf(draft)))
+        button.onclick = () => {
+          const template = filterMarkerTemplates()[slug]
+          if (personal) {
+            draft.filterCategory = slug
+            draft.filterGroup = template?.filterGroup
+            draft.filterSection = template?.filterSection
+          } else draft.category = slug
+          categorySelect.textContent = label
+          iconButton.replaceChildren(renderIconSwatch(pinIcon(draft)))
+          dialog.close()
+          draw()
+        }
+        list.append(button)
+      }
+      if (!list.children.length) list.textContent = lang === 'ru' ? 'Ничего не найдено' : 'No results'
+      list.scrollTop = 0
+    }
+    search.oninput = render
+    search.onkeydown = e => {
+      if (e.key === 'Enter') { e.preventDefault(); list.querySelector('button')?.click() }
+    }
+    document.body.append(dialog)
+    render()
+    dialog.showModal()
+    list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'center'})
   }
   categoryLabel.append(categorySelect)
 
@@ -3219,7 +3282,7 @@ function renderPinEditor() {
       Object.assign(draft, {id: key}, changes)
     }
     Object.assign(point, draft)
-    if (point.filterGroup) rememberFilterMarker(point)
+    if (point.filterGroup && !filterMarkerTemplates()[point.filterCategory]) rememberFilterMarker(point)
     if (isNew) points.unshift(point)
     if (isNew && point.filterGroup) {
       const category = filterCategoryOf(point)
