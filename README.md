@@ -2,7 +2,7 @@
 
 Интерактивная карта Леониды для Grand Theft Auto VI. Находите места по категориям, отмечайте посещённые точки, добавляйте собственные метки и рисуйте для них иконки.
 
-**[Открыть в браузере](https://rc2f6.github.io/RcInteractiveMap6/)** · **[Windows x64 (ZIP, 1,27 ГБ)](https://github.com/Rc2F6/RcInteractiveMap6/releases/download/v1.9.6/GTA.6.Map.v1.9.6.zip)** · **[Android (APK, 1,03 ГБ)](https://github.com/Rc2F6/RcInteractiveMap6/releases/download/v1.9.3/Leonida-1.9.3.apk)** · [Все релизы](https://github.com/Rc2F6/RcInteractiveMap6/releases)
+**[Открыть в браузере](https://rc2f6.github.io/RcInteractiveMap6/)** · **[Windows x64 (ZIP, 1,27 ГБ)](https://github.com/Rc2F6/RcInteractiveMap6/releases/download/v1.9.7/GTA.6.Map.v1.9.7.zip)** · **[Android (APK, 1,03 ГБ)](https://github.com/Rc2F6/RcInteractiveMap6/releases/download/v1.9.3/Leonida-1.9.3.apk)** · [Все релизы](https://github.com/Rc2F6/RcInteractiveMap6/releases)
 
 ## Быстрый запуск
 
@@ -33,7 +33,7 @@
 
 ### Windows x64
 
-1. На [странице v1.9.6](https://github.com/Rc2F6/RcInteractiveMap6/releases/tag/v1.9.6) в разделе **Assets** выберите **GTA.6.Map.v1.9.6.zip**. В этот архив уже входят карта и Electron.
+1. На [странице v1.9.7](https://github.com/Rc2F6/RcInteractiveMap6/releases/tag/v1.9.7) в разделе **Assets** выберите **GTA.6.Map.v1.9.7.zip**. В этот архив уже входят карта и Electron.
 2. Распакуйте весь ZIP в отдельную папку. Из-за большого количества файлов распаковка может занять несколько минут.
 3. Откройте распакованную папку и запустите `start.cmd`.
 
@@ -43,7 +43,7 @@
 
 ### Автообновление Windows
 
-Для перехода с версии 1.4.0 и старше скачайте ZIP v1.9.6 один раз. Начиная с v1.5.0 приложение при запуске и каждые шесть часов проверяет последний стабильный релиз на GitHub. Новый полный ZIP скачивается автоматически. Состояние загрузки видно в **Настройках**. Потребуется место для архива и распакованной копии.
+Для перехода с версии 1.4.0 и старше скачайте ZIP v1.9.7 один раз. Начиная с v1.5.0 приложение при запуске и каждые шесть часов проверяет последний стабильный релиз на GitHub. Новый полный ZIP скачивается автоматически. Состояние загрузки видно в **Настройках**. Потребуется место для архива и распакованной копии.
 
 После проверки SHA-256 приложение распаковывает новую версию в отдельную папку `%LOCALAPPDATA%\RcInteractiveMap6\versions`. Когда появится сообщение о готовности, сохраните открытые правки, закройте приложение и снова запустите привычный `start.cmd`. Сохраняйте исходную папку запуска. Для распаковки нужен встроенный в современные версии Windows `tar.exe`.
 
@@ -51,7 +51,20 @@
 
 Новый профиль получает авторскую конфигурацию карты, порядок иконок, собственные значки, правки меток, фильтры и 141 уже найденную точку. Чтобы пройти карту заново, воспользуйтесь кнопкой **Сбросить найденные**. В дальнейшем загружаются ваши данные. При обновлении существующего профиля стартовый набор повторно не импортируется.
 
-## Что нового в v1.9.6 для Windows и браузера
+## Что нового в v1.9.7 для Windows и браузера
+
+### Дополнительные фотографии 13 мест
+
+Для 13 меток с недоступными оригиналами теперь открываются другие снимки этих мест. Стрелка переключает на прежнее изображение. Для пяти мостов использованы уже имеющиеся в атласе фотографии 1920 × 1080. Остальные восемь изображений сохранены локально и доступны без интернета.
+
+- [Los Santos Corkers card: Franklin Turner (Bronze)](https://gtahubmap.com/en/map/?m=M23b5988) — GTA Hub, 560 × 420
+- [Cocaine Flamingo (fence)](https://gtahubmap.com/en/map/?m=M4ad86e5) — GTA Hub, 560 × 420
+- [Vice City Manatees card: Georgie Macklerath (Gold)](https://gtahubmap.com/en/map/?m=M368635d) — GTA Hub, 560 × 420
+- [Vice City Flamingos card: Angel Cienfuegos (Silver)](https://beebom.com/gta-6-vice-city-flamingos-collectible-card-locations/) — Beebom, Game Guides Channel / Rockstar Games, 1200 × 675
+- [Yellow Loot Box: Ambrosia #6](https://gtahubmap.com/en/map/?m=Mbd2253a) — GTA Hub, 560 × 420
+- [ATM: Xero Gas Station - Millport](https://gtahubmap.com/en/map/?m=Mde573e4) — GTA Hub, 560 × 420
+- [Yellow Loot Box (roof, by the AC)](https://gtahubmap.com/en/map/?m=M3457330) — GTA Hub, 560 × 420
+- [Meteorite Fragment (Frampton Islands)](https://gtahubmap.com/en/map/?m=M3288929) — GTA Hub, 560 × 420
 
 ### Фотографии меток и поиск по вкладкам
 
