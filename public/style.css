@@ -1255,3 +1255,11 @@ dialog::backdrop{background:#0d091b9e;backdrop-filter:blur(4px)}
  .icon-workshop .work-header [data-resources]{font-size:0;gap:0;padding:5px 8px}
  .icon-workshop .work-header{gap:5px}
 }
+
+.media-browser.theme-window[open]{grid-template-rows:auto auto auto auto minmax(70px,1fr) auto auto;gap:8px}
+.media-search label{white-space:nowrap;font-size:13px;cursor:pointer}
+.media-search input[type=checkbox]{width:auto;accent-color:var(--accent);vertical-align:middle}
+.media-hints{font-size:13px;white-space:nowrap;overflow-x:auto;scrollbar-width:thin}
+.media-hints button{padding:3px 10px;border-radius:18px;margin-inline:3px}
+.media-note a{color:inherit}
+.media-tiles button[hidden]{display:none}
