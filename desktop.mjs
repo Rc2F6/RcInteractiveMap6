@@ -74,6 +74,7 @@ async function listRelevantProcesses() {
 
 const assets = new Map([
   ['/order-preview.js', 'order-preview.js'],
+  ['/smart-cutout.js', 'smart-cutout.js'],
   ['/author-sync.js', 'author-sync.js'],
   ['/initial-map.json', 'initial-map.json'],
   ['/reference-map.js', 'reference-map.js'],

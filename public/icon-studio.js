@@ -680,40 +680,37 @@ export function createIconStudio(host, onChange = () => {}) {
     if (action) { event.preventDefault(); event.stopPropagation(); action() }
   }
   async function paste(event) {
-    if (!enabled || transform || event.target.closest('input,textarea,select,[contenteditable=true]')) return
+    if (!enabled || transform || event.target.closest('input:not([type=range]):not([type=checkbox]),textarea,[contenteditable=true]')) return
     const data = event.clipboardData
-    const file = [...data.files].find(f => f.type.startsWith('image/'))
+    let file = [...data.files].find(f => f.type.startsWith('image/'))
     const text = data.getData('text/plain').trim()
     event.preventDefault()
-    if ((!file && !text) || data.getData('application/x-atlas-pixels')) {
+    const internal=data.getData('application/x-atlas-pixels')
+    if (internal || !file && !text) {
+      const png=data.getData('text/html').match(/data:image\/png;base64,([a-zA-Z0-9+/=]+)/)
+      if (png) file=new File([Uint8Array.from(atob(png[1]),c=>c.charCodeAt(0))],'Выделение.png',{type:'image/png'})
+    }
+    if (!file && !text) {
       if (tools.hasClipboard()) tools.command('paste')
       return
     }
-    const source = document.createElement('canvas')
-    source.width = source.height = 128
-    const g = source.getContext('2d')
-    if (file) {
-      const layer = doc.active
-      try {
-        const bitmap = await createImageBitmap(file)
-        const k = 128 / Math.max(bitmap.width,bitmap.height)
-        const w = bitmap.width*k, h = bitmap.height*k
-        g.drawImage(bitmap,(128-w)/2,(128-h)/2,w,h)
-        bitmap.close()
-      } catch { return }
-      if (!dialog.open || doc.active !== layer) return
-    } else {
+    if (!file) {
+      const source=document.createElement('canvas')
+      source.width=source.height=256
+      const g=source.getContext('2d')
       const label = Array.from(text).slice(0,48).join('')
       g.font = '100px "Segoe UI Emoji","Segoe UI Symbol",sans-serif'
       g.fillStyle = palette.value
       const m = g.measureText(label)
-      const k = 118 / Math.max(1,m.actualBoundingBoxRight+m.actualBoundingBoxLeft,m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)
-      g.translate(64,64)
+      const k = 236 / Math.max(1,m.actualBoundingBoxRight+m.actualBoundingBoxLeft,m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)
+      g.translate(128,128)
       g.scale(k,k)
       g.fillText(label,(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)
+      const blob=await new Promise(resolve=>source.toBlob(resolve))
+      if(!blob||!dialog.open)return
+      file=new File([blob],label+'.png',{type:'image/png'})
     }
-    tools.reset()
-    doc.add(file ? 'Из буфера' : text.slice(0,32),source)
+    host.dispatchEvent(new CustomEvent('importlayer',{detail:file}))
   }
   dialog.addEventListener('paste', paste)
   dialog.addEventListener('keydown', keydown)

@@ -1190,3 +1190,23 @@ dialog::backdrop{background:#0d091b9e;backdrop-filter:blur(4px)}
 #updates-dialog #program-result{padding-bottom:13px;border-bottom:1px solid var(--panel-border)}
 #updates-dialog button:disabled{opacity:.65;cursor:wait}
 #sync-hint{opacity:.8}
+.cut-tools,.cut-options{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.icon-crop-dialog .cut-tools button,.cutout-window .cut-tools button{padding:8px 12px;border:1px solid var(--panel-border);border-radius:12px;background:var(--btn-bg);color:inherit;cursor:pointer;font-size:13px;font-weight:600}
+.cut-tools button:is(:hover,[aria-pressed=true]){background:var(--btn-hover);border-color:var(--accent)}
+.cut-tools button:disabled{opacity:.5;cursor:default}
+.cutout-window.theme-window{width:min(940px,96vw);box-sizing:border-box;max-height:94dvh;overflow:auto}
+.cutout-window p{margin:0;font-size:13px;line-height:1.4}
+.cutout-window p:empty{display:none}
+.cutout-window .cut-tools button[aria-pressed=true],.cutout-window button[data-apply],.icon-crop-dialog button[data-smart]{background:var(--btn-hover);border-color:var(--accent)}
+.cutout-window button[data-mode=keep]::before,.cutout-window button[data-mode=remove]::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#29d490;margin-right:7px}
+.cutout-window button[data-mode=remove]::before{background:#ff5677}
+.cutout-window :is([data-undo],[data-reset]){margin-left:auto}
+.cutout-window [data-reset]{margin:0 auto 0 0}
+.cut-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cut-pair figure{margin:0;display:grid;grid-template-rows:auto 1fr;justify-items:center;align-items:center;min-width:0;overflow:hidden;background:#17152240;border:1px solid var(--panel-border);border-radius:12px}
+.cut-pair figcaption{padding:7px;font-size:13px;font-weight:600}
+.cut-pair canvas{display:block;touch-action:none;max-width:100%;background:repeating-conic-gradient(#656370 0 25%,#4b4957 0 50%) 0 / 18px 18px}
+.cut-pair figure:first-child canvas{cursor:crosshair}
+.cut-options label{display:flex;align-items:center;gap:8px;flex:1 1 190px;font-size:13px}
+.cut-options input{min-width:60px;flex:1;width:100%;accent-color:var(--accent)}
+@media(max-width:620px){.cut-pair{grid-template-columns:1fr;gap:6px}.cutout-window.theme-window[open]{gap:9px;padding:12px}.cutout-window .cut-tools button{padding:7px 9px}.cut-options label{flex-basis:140px}}

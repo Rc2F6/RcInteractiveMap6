@@ -504,14 +504,14 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
     void write()
   }
 
-  async function importImage(asLayer) {
+  async function importImage(asLayer, pasted) {
     if (asLayer && !ready) return
     const version = generation
     const input = document.createElement('input')
     input.type = 'file'
     input.accept = 'image/png,image/webp,image/jpeg,image/gif,image/bmp,image/x-icon'
     input.onchange = async () => {
-      const file = input.files?.[0]
+      const file = pasted || input.files?.[0]
       if (!file) return
       const url = URL.createObjectURL(file)
       try {
@@ -519,7 +519,7 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
         image.src = url
         await image.decode()
         if (!dialog.open || version !== generation) return
-        const source = image.naturalWidth === 32 && image.naturalHeight === 32 ? image : await cropImage(image, asLayer)
+        const source = await cropImage(image, asLayer)
         if (!source || !dialog.open || version !== generation) return
         const name = file.name.replace(/\.[^.]+$/, '') || 'Изображение'
         if (asLayer) { studio.resetTools(); doc.add(name, source) }
@@ -527,10 +527,11 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
       } catch { status('Не удалось прочитать файл изображения.') }
       finally { URL.revokeObjectURL(url) }
     }
-    input.click()
+    if (pasted) await input.onchange()
+    else input.click()
   }
   $('[data-upload]').onclick = () => void importImage(false)
-  host.addEventListener('importlayer', () => void importImage(true))
+  host.addEventListener('importlayer', event => void importImage(true,event.detail))
   $('[data-export]').onclick = () => {
     if (!ready) return
     studio.finish()

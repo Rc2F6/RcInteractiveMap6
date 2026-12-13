@@ -1,3 +1,4 @@
+import {smartCutout} from './smart-cutout.js'
 import {authorData, fetchAuthorMap, mergeAuthor, baselineKey, pinsKey, iconsKey, categoriesKey} from './author-sync.js'
 
 function debugLog(msg, extra = null) {
@@ -3549,26 +3550,27 @@ function cropImportedIcon(image, asLayer = false) {
   return new Promise(resolve => {
     const dialog = document.createElement('dialog')
     dialog.className = 'icon-crop-dialog'
-    dialog.innerHTML = '<h2>Выберите область иконки</h2><p>Перемещайте квадрат по изображению. Потяните его угол или измените размер ползунком.</p><canvas class="icon-crop-image"></canvas><label>Размер области <input class="icon-crop-size" type="range" min="1" step="1"></label><div class="icon-crop-result"><span>Результат 32 × 32</span><canvas width="32" height="32"></canvas></div><div class="work-tools"><button data-crop-save>Сохранить в набор</button><button data-crop-cancel>Отмена</button></div>'
+    dialog.innerHTML = '<h2>Выберите область иконки</h2><p>Перемещайте квадрат по изображению. Потяните его угол или измените размер ползунком.</p><div class="cut-tools"><button data-smart>Умное удаление фона</button><button data-fit>Вместить целиком</button><button data-original disabled>Вернуть исходник</button></div><canvas class="icon-crop-image"></canvas><label>Размер области <input class="icon-crop-size" type="range" min="1" step="1"></label><div class="icon-crop-result"><span>Результат 32 × 32</span><canvas width="32" height="32"></canvas></div><div class="work-tools"><button data-crop-save>Сохранить в набор</button><button data-crop-cancel>Отмена</button></div>'
     const canvas = dialog.querySelector('.icon-crop-image')
     if (asLayer) dialog.querySelector('[data-crop-save]').textContent = 'Добавить слой'
     const ctx = canvas.getContext('2d')
     const preview = dialog.querySelector('.icon-crop-result canvas')
     const output = preview.getContext('2d')
     const slider = dialog.querySelector('.icon-crop-size')
-    const width = image.naturalWidth, height = image.naturalHeight
-    const ratio = Math.min(1, 520 / width, 420 / height)
+    const original = image
+    const width = image.naturalWidth || image.width, height = image.naturalHeight || image.height
+    const ratio = Math.min(10, 520 / width, 390 / height)
     canvas.width = Math.max(1, Math.round(width * ratio))
     canvas.height = Math.max(1, Math.round(height * ratio))
     let size = Math.min(width, height)
     let x = (width - size) / 2, y = (height - size) / 2
     let drag, result = null
-    slider.max = size
+    slider.max = Math.max(width,height)
     slider.value = size
     const clamp = () => {
-      size = Math.max(1, Math.min(Math.min(width,height), size))
-      x = Math.max(0, Math.min(width-size,x))
-      y = Math.max(0, Math.min(height-size,y))
+      size = Math.max(1, Math.min(Math.max(width,height), size))
+      x = size>width ? (width-size)/2 : Math.max(0, Math.min(width-size,x))
+      y = size>height ? (height-size)/2 : Math.max(0, Math.min(height-size,y))
     }
     const render = () => {
       clamp()
@@ -3588,7 +3590,7 @@ function cropImportedIcon(image, asLayer = false) {
       output.clearRect(0,0,32,32)
       output.imageSmoothingEnabled=true
       output.imageSmoothingQuality='high'
-      output.drawImage(image,x,y,size,size,0,0,32,32)
+      output.drawImage(image,-x*32/size,-y*32/size,width*32/size,height*32/size)
     }
     const position = event => {
       const rect=canvas.getBoundingClientRect()
@@ -3620,6 +3622,14 @@ function cropImportedIcon(image, asLayer = false) {
     slider.oninput=()=>{
       const centerX=x+size/2, centerY=y+size/2
       size=Number(slider.value);x=centerX-size/2;y=centerY-size/2;render()
+    }
+    const restore=dialog.querySelector('[data-original]')
+    restore.onclick=()=>{image=original;restore.disabled=true;render()}
+    dialog.querySelector('[data-fit]').onclick=()=>{size=Math.max(width,height);x=y=0;render()}
+    dialog.querySelector('[data-smart]').onclick=async()=>{
+      const cut=await smartCutout(image)
+      if(!cut || !dialog.open)return
+      image=cut;restore.disabled=false;render()
     }
     dialog.querySelector('[data-crop-save]').onclick=()=>{
       result=document.createElement('canvas');result.width=result.height=32

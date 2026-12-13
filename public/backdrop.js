@@ -1,3 +1,4 @@
+import {smartCutout} from './smart-cutout.js'
 const canvas = (w,h) => Object.assign(document.createElement('canvas'),{width:w,height:h})
 const defaults = () => ({kind:'palms', x:.5,y:.5,scale:100,opacity:16,style:'original',top:true})
 function palms() {
@@ -152,7 +153,7 @@ export async function initBackdrop(db,get,set) {
       <div class="bg-flips"><button id="bg-flip-x" title="Отразить по горизонтали">↔ Гориз.</button><button id="bg-flip-y" title="Отразить по вертикали">↕ Верт.</button></div>
       <div class="bg-brush"><select id="bg-tool" aria-label="Инструмент"><option value="move">Перемещение</option><option value="erase">Ластик</option><option value="restore">Кисть восстановления</option></select>
       <label>Размер кисти <output>20</output><input id="bg-diameter" type="range" min="1" max="100" value="20"></label></div>
-      <label><input type="checkbox" id="bg-erase"> Удалить фон по щелчку</label>
+      <button id="bg-smart">Умное удаление фона</button><label><input type="checkbox" id="bg-erase"> Удалить фон по щелчку</label>
       <label>Допуск <output></output><input name="tolerance" type="range" min="0" max="150" value="38"></label>
       <button id="bg-center">По центру</button>
       <button id="bg-reset">Сбросить правки</button>
@@ -195,7 +196,7 @@ export async function initBackdrop(db,get,set) {
       const source=o.kind==='custom'?edited:trees
       dirty=false
       tool.value='move'
-      tool.disabled=o.kind!=='custom'
+      q('#bg-smart').disabled=tool.disabled=o.kind!=='custom'
       cursor.hidden=true
       base=canvas(source.width,source.height)
       base.getContext('2d').drawImage(source,0,0)
@@ -227,10 +228,21 @@ export async function initBackdrop(db,get,set) {
       else paint()
     }
     q('#bg-upload').onclick=()=>file.click()
-    file.onchange=async()=>{
-      if(!file.files[0]) return
+    q('#bg-smart').onclick=async()=>{
+      const cut=await smartCutout(base)
+      if(!cut || !dialog.open)return
+      base=cut;dirty=true;erase.checked=false;tool.value='move';cursor.hidden=true
+      rebuild()
+    }
+    file.onchange=()=>loadImage(file.files[0])
+    dialog.addEventListener('paste',e=>{
+      const picture=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'))
+      if(picture){e.preventDefault();void loadImage(picture)}
+    })
+    async function loadImage(picture){
+      if(!picture)return
       try{
-        const bmp=await createImageBitmap(file.files[0])
+        const bmp=await createImageBitmap(picture)
         const k=Math.min(1,1600/Math.max(bmp.width,bmp.height))
         original=canvas(Math.max(1,Math.round(bmp.width*k)),Math.max(1,Math.round(bmp.height*k)))
         original.getContext('2d').drawImage(bmp,0,0,original.width,original.height)
