@@ -371,7 +371,15 @@ async function mapDatabase(storeName, mode, operation) {
 
 function markerEdits(record) {
   return mapDatabase('markers', record ? 'readwrite' : 'readonly',
-    store => record ? store.put(record) : store.getAll()).then(result => {
+    store => {
+      if (!record) return store.getAll()
+      if (record.deleted) return store.put(record)
+      // A stale editor in another tab must not overwrite a deletion.
+      store.get(record.key).onsuccess = event => {
+        if (event.target.result?.deleted) store.transaction.abort()
+        else store.put(record)
+      }
+    }).then(result => {
     if (record) scheduleBackup()
     return result
   })
@@ -454,6 +462,16 @@ async function applyBackup(snapshot, replace = false) {
     const markers = transaction.objectStore('markers')
     const progress = transaction.objectStore('progress')
     if (replace) {
+      // Read before clearing, then enqueue deletions after imported records.
+      markers.getAll().onsuccess = event => {
+        const removed = event.target.result.filter(row => row.deleted)
+        const merged = new Map(data.markers.map(row => [row.key, row]))
+        for (const row of removed) {
+          merged.set(row.key, row)
+          markers.put(row)
+        }
+        data.markers = [...merged.values()]
+      }
       markers.clear()
       progress.clear()
     }
@@ -482,6 +500,7 @@ async function applyBackup(snapshot, replace = false) {
   for (const [key, value] of data.local) {
     if (replace || storageGet(key) === null) storageSet(key, value)
   }
+  return data.markers
 }
 
 function backupError(error) {
@@ -668,7 +687,7 @@ function initBackupUI() {
     } else if (!confirm(lang === 'ru' ? 'Заменить текущие данные карты данными из файла?' : 'Replace the current map data with this backup?')) return
     clearTimeout(cameraSaveTimer)
     cameraKey = undefined
-    await applyBackup(data, true)
+    data.markers = await applyBackup(data, true)
     storageSet('leonida.selected-map', data.map)
     storageSet('leonida.backup-imported', '1')
     if (desktop) await window.atlas.rememberMap(data.map)
@@ -2240,23 +2259,25 @@ function applyLanguage() {
   if (get('search')) get('search').placeholder = t('searchPh')
   const secHeadSpan = document.querySelector('#tab-locations .section-head > span')
   if (secHeadSpan) secHeadSpan.textContent = t('allMarkers')
-  get('reset-found').onclick = async () => {
-  const button = get('reset-found')
-  button.disabled = true
-  completed.clear()
-  for (const point of currentPlaces()) {
-    point.subitems?.forEach((item, index) => {
-      const key = `leonida.subdone.${pointKey(point)}.${item.id || index}`
-      if (storageGet(key) === '1') storageSet(key, '0')
-    })
+  get('reset-found').onclick = async event => {
+    const button = event.currentTarget
+    button.disabled = true
+    try {
+      const key = completedKey()
+      if (!await saveProgress(key, [])) throw new Error('Cannot save progress')
+      if (completedKey() !== key) return
+      completed.clear()
+      updateVisible()
+      if (activePoint) openPopup(activePoint)
+      await saveAutomaticBackup()
+    } catch (error) {
+      debugLog('RESET_FOUND_ERROR', {message: String(error)})
+      alert(t('saveError'))
+    } finally {
+      button.disabled = false
+    }
   }
-  const write = saveCompleted()
-  updateVisible()
-  if (activePoint) openPopup(activePoint)
-  await write
-  button.disabled = false
-}
-if (get('show-all')) get('show-all').textContent = t('show')
+  if (get('show-all')) get('show-all').textContent = t('show')
   if (get('hide-all')) get('hide-all').textContent = t('hide')
   const chkSpan = document.querySelector('.checkbox-row span')
   if (chkSpan) chkSpan.textContent = t('hideFound')
