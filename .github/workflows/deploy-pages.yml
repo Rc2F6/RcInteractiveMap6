@@ -27,10 +27,36 @@ jobs:
       - name: Checkout (SHA-256-compatible, no actions/checkout)
         run: git clone --depth=1 https://github.com/${{ github.repository }}.git .
 
-      - name: Upload static site (public/)
+      - name: Build Pages without images referenced only by the backup atlas
+        shell: python
+        run: |
+          from pathlib import Path
+          import os, re, shutil
+
+          root = Path('public').resolve()
+          media = root / 'reference-map/media'
+          backup = root / 'reference-map/atlas_en_backup.json'
+          uuid = re.compile(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', re.I)
+          archived = set(uuid.findall(backup.read_text(encoding='utf-8')))
+          for path in root.rglob('*'):
+              if path != backup and path.suffix in {'.json', '.js', '.html', '.css', '.mjs'}:
+                  archived.difference_update(uuid.findall(path.read_text(encoding='utf-8')))
+          unused = {p.name for p in media.glob('*.png') if p.stem in archived}
+          print('Backup-only photos:', len(unused), 'bytes:', sum((media/name).stat().st_size for name in unused))
+
+          def ignore(folder, names):
+              if Path(folder) == media:
+                  return unused
+              if Path(folder) == backup.parent:
+                  return {backup.name}
+              return set()
+
+          shutil.copytree(root, 'pages-site', ignore=ignore, copy_function=os.link)
+
+      - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: 'public/'
+          path: 'pages-site/'
 
       - name: Deploy to GitHub Pages
         id: deployment
