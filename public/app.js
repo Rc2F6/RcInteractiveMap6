@@ -725,7 +725,6 @@ function initUpdateUI() {
 function initBackupUI() {
   initAppearance()
   initUpdateUI()
-  get('edit-icons').onclick = openIconWorkshop
   const save = get('backup-save')
   const load = get('backup-load')
   const status = get('backup-status')
@@ -2303,6 +2302,7 @@ function updateVisible() {
 }
 
 function applyLanguage() {
+  document.documentElement.lang = lang
   if (storageGet('leonida.lang') !== lang) storageSet('leonida.lang', lang)
   const settings = backupText()
   get('reset-found').textContent = t('resetFound')
@@ -2814,6 +2814,9 @@ try {
   try { await loadMap('rockstar') } catch {}
 }
 backupReady = true
+// The editor must capture the loaded workshop, never the temporary startup object.
+get('edit-icons').onclick = () => openIconWorkshop()
+get('edit-icons').disabled = false
 setInterval(() => void saveAutomaticBackup(), 10 * 60 * 1000)
 void saveAutomaticBackup()
 if (!mobile) scan()
@@ -3332,6 +3335,7 @@ function renderPinEditor() {
   name.setAttribute('aria-label', t('pinTitle'))
   name.oninput = () => { draft[titleField] = name.value }
   const description = document.createElement('textarea')
+  name.spellcheck = description.spellcheck = true
   description.rows = 3
   description.value = draft[textField] ?? pDesc(draft)
   description.placeholder = t('pinDescription')
@@ -3532,6 +3536,7 @@ function editTextDialog(title, value, commit) {
 }
 
 function openIconWorkshop(initialIconKey = '') {
+  if (!backupReady) return
   showIconWorkshop({
     initialKey: initialIconKey, workshop: iconWorkshop, getIcons: getAllAvailableIcons,
     getSets: iconSets, swatch: renderIconSwatch, getSprite: () => spriteImage,

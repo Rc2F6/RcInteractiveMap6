@@ -1,4 +1,5 @@
-import {app, BrowserWindow, dialog, ipcMain, net, protocol, shell} from 'electron'
+import {installSpelling} from './spelling.mjs'
+import {app, BrowserWindow, Menu, dialog, ipcMain, net, protocol, shell} from 'electron'
 import {execFile, spawn} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {appendFile, mkdir, readFile, stat, writeFile} from 'node:fs/promises'
@@ -74,6 +75,7 @@ async function listRelevantProcesses() {
 
 const assets = new Map([
   ['/order-preview.js', 'order-preview.js'],
+  ['/media-browser.js', 'media-browser.js'],
   ['/smart-cutout.js', 'smart-cutout.js'],
   ['/author-sync.js', 'author-sync.js'],
   ['/initial-map.json', 'initial-map.json'],
@@ -102,6 +104,7 @@ const mimeTypes = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
+  '.gif': 'image/gif',
   '.ico': 'image/x-icon',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -398,13 +401,14 @@ protocol.handle('leonida', async request => {
     }
 
     const tile = /^\/reference-map\/(?:1[0-6])\/\d{1,5}\/\d{1,5}\.jpg$/.test(url.pathname)
+    const library = /^\/media-library\/(?:index\.json|(?:icons|stickers|emoji|gif|photos)-[a-zA-Z0-9-]+\.(?:svg|png|gif|jpg))$/.test(url.pathname)
     const media = /^\/reference-map\/media\/[a-zA-Z0-9._-]+$/.test(url.pathname)
     const editorIcon = /^\/reference-map\/editor-icons\/[a-zA-Z0-9_.-]+\.(?:svg|webp|png)$/.test(url.pathname)
     const cpIcon = /^\/reference-map\/collectpin-icons\/[a-zA-Z0-9._-]+$/.test(url.pathname)
     const gzMedia = /^\/reference-map\/gazeta-media\/[a-zA-Z0-9._-]+$/.test(url.pathname)
     const gzJson = url.pathname === '/reference-map/newspaper.json'
     const gtabaseWebp = /^\/reference-map\/gtabase-in-game\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9,._-]+\.webp$/.test(url.pathname)
-    const asset = assets.get(url.pathname) ?? ((tile || media || cpIcon || editorIcon || gzMedia || gzJson || gtabaseWebp) ? url.pathname.slice(1) : undefined)
+    const asset = assets.get(url.pathname) ?? ((tile || library || media || cpIcon || editorIcon || gzMedia || gzJson || gtabaseWebp) ? url.pathname.slice(1) : undefined)
     const custom = /^\/maps\/([a-f0-9]{64})$/.exec(url.pathname)
 
     if (custom) {
@@ -623,6 +627,7 @@ if (!app.requestSingleInstanceLock()) {
       webPreferences: {
         preload: fileURLToPath(new URL('./preload.cjs', import.meta.url)),
         contextIsolation: true,
+        spellcheck: true,
         sandbox: true,
         nodeIntegration: false,
         devTools: true,
@@ -636,6 +641,7 @@ if (!app.requestSingleInstanceLock()) {
         relaunchCommand: app.isPackaged ? `"${process.execPath}"` : `"${process.execPath}" "${appDir}"`,
       })
     }
+    installSpelling(window, Menu)
     window.webContents.on('before-input-event', (event, input) => {
       if (input.key === 'F12' || (input.control && input.shift && input.key.toLowerCase() === 'i')) {
         window.webContents.toggleDevTools()

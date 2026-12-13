@@ -130,11 +130,11 @@ input[type=search]::placeholder { color: rgba(254, 232, 234, 0.65); }
 .hm-item.active { background: rgba(255, 194, 208, 0.32); color: #fff9cb; outline: 1px solid var(--accent); }
 
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-button:not(.tab):not(.link-btn):not(.cat-item):not(.sec-toggle):not(.hm-item):not(.lang-switch):not(:is(.icon-workshop button, .pin-editor-icon, .pin-image-slot, .icon-picker-grid > button, .cat-icon-button, .popup-cat-pill)) {
+button:not(.tab):not(.link-btn):not(.cat-item):not(.sec-toggle):not(.hm-item):not(.lang-switch):not(:is(.media-browser button, .icon-workshop button, .pin-editor-icon, .pin-image-slot, .icon-picker-grid > button, .cat-icon-button, .popup-cat-pill)) {
   font: inherit; color: #fffafa; background: var(--btn-bg); border: 1px solid var(--panel-border);
   border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 600;
 }
-button:not(.tab):not(.link-btn):not(.cat-item):not(.sec-toggle):not(.hm-item):not(.lang-switch):not(:is(.icon-workshop button, .pin-editor-icon, .pin-image-slot, .icon-picker-grid > button, .cat-icon-button, .popup-cat-pill)):hover { background: var(--btn-hover); }
+button:not(.tab):not(.link-btn):not(.cat-item):not(.sec-toggle):not(.hm-item):not(.lang-switch):not(:is(.media-browser button, .icon-workshop button, .pin-editor-icon, .pin-image-slot, .icon-picker-grid > button, .cat-icon-button, .popup-cat-pill)):hover { background: var(--btn-hover); }
 button[aria-pressed="true"] { background: var(--accent) !important; color: #0f0c1a !important; }
 .full-btn { width: 100%; }
 
@@ -1210,3 +1210,48 @@ dialog::backdrop{background:#0d091b9e;backdrop-filter:blur(4px)}
 .cut-options label{display:flex;align-items:center;gap:8px;flex:1 1 190px;font-size:13px}
 .cut-options input{min-width:60px;flex:1;width:100%;accent-color:var(--accent)}
 @media(max-width:620px){.cut-pair{grid-template-columns:1fr;gap:6px}.cutout-window.theme-window[open]{gap:9px;padding:12px}.cutout-window .cut-tools button{padding:7px 9px}.cut-options label{flex-basis:140px}}
+.icon-workshop .work-header [data-resources]{border:1px solid var(--panel-border);background:var(--btn-bg);border-radius:10px;padding:7px 12px;font-weight:600}
+.media-browser.theme-window{box-sizing:border-box;width:min(956px,96vw);height:min(748px,92dvh);padding:20px;overflow:hidden}
+.media-browser.theme-window[open]{display:grid;grid-template-rows:auto auto auto minmax(100px,1fr) auto auto;gap:12px}
+.media-browser .media-tabs{display:flex;gap:5px;overflow:auto;scrollbar-width:thin}
+.media-browser .media-tabs button{white-space:nowrap;font-size:14px;padding:8px 16px;border-radius:20px}
+.media-browser button[aria-pressed=true],.media-browser [data-add]:enabled{border-color:var(--accent);background:var(--btn-hover);box-shadow:inset 0 0 0 1px var(--accent)}
+.media-search,.media-browser footer,.media-browser footer label{display:flex;align-items:center;gap:12px}
+.media-search input,.media-browser footer label,.media-browser select{flex:1;min-width:0}
+.media-browser .media-search input{font-size:14px;background:#0001}
+.media-search output{min-width:4ch;text-align:center;font:600 14px monospace}
+.media-results{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:16px;min-height:0}
+.media-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 6px 2px 2px}
+.media-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.media-tiles button{position:relative;display:grid;justify-items:center;gap:5px;align-content:center;min-height:92px}
+.media-browser .media-tiles button{padding:6px 3px;border-radius:12px;grid-template-columns:minmax(0,1fr)}
+.media-tiles img{height:54px;width:100%;object-fit:contain;overflow:hidden;color:transparent}
+.media-tiles span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.media-browser[data-section=photos] .media-tiles{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.media-browser[data-section=photos] .media-tiles img{height:80px;object-fit:cover;border-radius:7px}
+.media-browser[data-section=icons] :is(.media-tiles img,.media-preview canvas){background:#fff9fa;border-radius:8px;padding:7px;box-sizing:border-box}
+.media-results aside{display:flex;flex-direction:column;align-items:stretch;position:static;width:auto;min-width:0;gap:12px;text-align:center;overflow:auto;background:transparent}
+.media-preview{width:100%;aspect-ratio:1;display:grid;place-items:center;background:repeating-conic-gradient(#716878 0 25%,#584f60 0 50%) 0 / 16px 16px;border-radius:12px;overflow:hidden}
+.media-preview:empty:before{content:'◇';color:white;font-size:40px}
+.media-preview canvas{width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}
+.media-results strong{overflow-wrap:anywhere;font-size:14px}
+.media-frame input{display:block;width:100%;accent-color:var(--accent)}
+.media-browser small{font-size:12px;opacity:.85}
+.media-browser footer{padding-top:12px;border-top:1px solid var(--panel-border);font-size:14px}
+.media-browser footer select{font:inherit;color:inherit;background:var(--btn-bg);padding:9px;border:1px solid var(--panel-border);border-radius:10px;max-width:360px}
+.media-browser footer button{font-weight:600}
+.media-browser button:disabled{cursor:default;opacity:.5}
+.media-browser p:empty{display:none}
+@media(max-width:680px){
+ .media-browser.theme-window[open]{gap:7px;padding:12px;overflow:auto;height:95dvh;grid-template-rows:auto auto auto minmax(200px,1fr) auto auto}
+ .media-browser .media-tabs button{padding:7px 10px;font-size:13px}
+ .media-results{grid-template-columns:1fr;grid-template-rows:minmax(105px,1fr) auto;gap:6px}
+ .media-results aside{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-rows:auto auto;gap:4px 9px;text-align:left;align-items:center;max-height:110px}
+ .media-preview{grid-row:1/4}.media-results strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .media-tiles{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}
+ .media-browser footer{flex-direction:column;align-items:stretch;gap:6px;padding-top:6px}
+ .media-browser footer select{max-width:none;width:100px}
+ .media-browser .media-frame input{display:inline-block;width:55%;vertical-align:middle}
+ .icon-workshop .work-header [data-resources]{font-size:0;gap:0;padding:5px 8px}
+ .icon-workshop .work-header{gap:5px}
+}

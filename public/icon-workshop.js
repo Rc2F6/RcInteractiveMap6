@@ -1,7 +1,9 @@
+import {openMediaLibrary} from './media-browser.js'
 import {createIconStudio} from './icon-studio.js'
 import {orderPreview} from './order-preview.js'
 
 const paths = {
+  resources: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   layers: 'm3 8 9-5 9 5-9 5z M3 12l9 5 9-5 M3 16l9 5 9-5',
   library: 'M3 4h18v16H3z M9 4v16',
   close: 'm6 6 12 12 M18 6 6 18',
@@ -54,6 +56,7 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
   dialog.innerHTML = `
     <header class="work-header">
       <span class="work-emblem">${glyph('layers')}</span><h2 id="work-title">Редактор иконок</h2>
+      ${button('resources', 'Библиотека ресурсов', 'resources', 'Ресурсы')}
       ${button('library', 'Библиотека иконок', 'library', 'Библиотека')}
       ${button('close', 'Закрыть редактор иконок', 'close')}
     </header>
@@ -448,7 +451,7 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
     grid.querySelector('[aria-pressed="true"]')?.scrollIntoView({block: 'nearest'})
     showLibrary(false)
     status('')
-    void write()
+    return write()
   }
 
   $('[data-new]').onclick = async () => {
@@ -529,6 +532,21 @@ export function showIconWorkshop({initialKey, workshop, getIcons, getSets, swatc
     }
     if (pasted) await input.onchange()
     else input.click()
+  }
+  $('[data-resources]').onclick = () => {
+    closeSetList()
+    const sets = getSets()
+    openMediaLibrary({
+      sets, current:set || sets.find(([id])=>workshop.groups.includes(id))?.[0],
+      resolveAsset, cropImage,
+      async accept(name,source,destination) {
+        if (!dialog.open || !await leave()) return false
+        set = destination
+        await createIcon(name,source)
+        // Keep the new icon editable if storage was full; write() reports the error.
+        return true
+      },
+    })
   }
   $('[data-upload]').onclick = () => void importImage(false)
   host.addEventListener('importlayer', event => void importImage(true,event.detail))

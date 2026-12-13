@@ -1,0 +1,1674 @@
+{
+  "icons": [
+    {
+      "name": "Метка",
+      "file": "icons-map-pin.svg"
+    },
+    {
+      "name": "Карта",
+      "file": "icons-map.svg"
+    },
+    {
+      "name": "Компас",
+      "file": "icons-compass.svg"
+    },
+    {
+      "name": "Маршрут",
+      "file": "icons-route.svg"
+    },
+    {
+      "name": "Позиция",
+      "file": "icons-location.svg"
+    },
+    {
+      "name": "Навигатор",
+      "file": "icons-navigation.svg"
+    },
+    {
+      "name": "Флаг",
+      "file": "icons-flag.svg"
+    },
+    {
+      "name": "Глобус",
+      "file": "icons-world.svg"
+    },
+    {
+      "name": "Бинокль",
+      "file": "icons-binoculars.svg"
+    },
+    {
+      "name": "Лупа",
+      "file": "icons-zoom-in.svg"
+    },
+    {
+      "name": "Глаз",
+      "file": "icons-eye.svg"
+    },
+    {
+      "name": "Камера",
+      "file": "icons-camera.svg"
+    },
+    {
+      "name": "Фото",
+      "file": "icons-photo.svg"
+    },
+    {
+      "name": "Видео",
+      "file": "icons-video.svg"
+    },
+    {
+      "name": "Музыка",
+      "file": "icons-music.svg"
+    },
+    {
+      "name": "Наушники",
+      "file": "icons-headphones.svg"
+    },
+    {
+      "name": "Машина",
+      "file": "icons-car.svg"
+    },
+    {
+      "name": "Автобус",
+      "file": "icons-bus.svg"
+    },
+    {
+      "name": "Грузовик",
+      "file": "icons-truck.svg"
+    },
+    {
+      "name": "Мотоцикл",
+      "file": "icons-motorbike.svg"
+    },
+    {
+      "name": "Велосипед",
+      "file": "icons-bike.svg"
+    },
+    {
+      "name": "Самолёт",
+      "file": "icons-plane.svg"
+    },
+    {
+      "name": "Вертолёт",
+      "file": "icons-helicopter.svg"
+    },
+    {
+      "name": "Корабль",
+      "file": "icons-ship.svg"
+    },
+    {
+      "name": "Парусник",
+      "file": "icons-sailboat.svg"
+    },
+    {
+      "name": "Якорь",
+      "file": "icons-anchor.svg"
+    },
+    {
+      "name": "Поезд",
+      "file": "icons-train.svg"
+    },
+    {
+      "name": "Заправка",
+      "file": "icons-gas-station.svg"
+    },
+    {
+      "name": "Дорога",
+      "file": "icons-road.svg"
+    },
+    {
+      "name": "Парковка",
+      "file": "icons-parking.svg"
+    },
+    {
+      "name": "Руль",
+      "file": "icons-steering-wheel.svg"
+    },
+    {
+      "name": "Светофор",
+      "file": "icons-traffic-lights.svg"
+    },
+    {
+      "name": "Здание",
+      "file": "icons-building.svg"
+    },
+    {
+      "name": "Дом",
+      "file": "icons-home.svg"
+    },
+    {
+      "name": "Банк",
+      "file": "icons-building-bank.svg"
+    },
+    {
+      "name": "Магазин",
+      "file": "icons-building-store.svg"
+    },
+    {
+      "name": "Больница",
+      "file": "icons-building-hospital.svg"
+    },
+    {
+      "name": "Школа",
+      "file": "icons-school.svg"
+    },
+    {
+      "name": "Небоскрёб",
+      "file": "icons-building-skyscraper.svg"
+    },
+    {
+      "name": "Стадион",
+      "file": "icons-building-stadium.svg"
+    },
+    {
+      "name": "Пляж",
+      "file": "icons-beach.svg"
+    },
+    {
+      "name": "Растение",
+      "file": "icons-plant.svg"
+    },
+    {
+      "name": "Деревья",
+      "file": "icons-trees.svg"
+    },
+    {
+      "name": "Лапа",
+      "file": "icons-paw.svg"
+    },
+    {
+      "name": "Рыба",
+      "file": "icons-fish.svg"
+    },
+    {
+      "name": "Гора",
+      "file": "icons-mountain.svg"
+    },
+    {
+      "name": "Солнце",
+      "file": "icons-sun.svg"
+    },
+    {
+      "name": "Луна",
+      "file": "icons-moon.svg"
+    },
+    {
+      "name": "Облако",
+      "file": "icons-cloud.svg"
+    },
+    {
+      "name": "Молния",
+      "file": "icons-bolt.svg"
+    },
+    {
+      "name": "Пламя",
+      "file": "icons-flame.svg"
+    },
+    {
+      "name": "Звезда",
+      "file": "icons-star.svg"
+    },
+    {
+      "name": "Сердце",
+      "file": "icons-heart.svg"
+    },
+    {
+      "name": "Кубок",
+      "file": "icons-trophy.svg"
+    },
+    {
+      "name": "Корона",
+      "file": "icons-crown.svg"
+    },
+    {
+      "name": "Алмаз",
+      "file": "icons-diamond.svg"
+    },
+    {
+      "name": "Подарок",
+      "file": "icons-gift.svg"
+    },
+    {
+      "name": "Ключ",
+      "file": "icons-key.svg"
+    },
+    {
+      "name": "Замок",
+      "file": "icons-lock.svg"
+    },
+    {
+      "name": "Монета",
+      "file": "icons-coin.svg"
+    },
+    {
+      "name": "Деньги",
+      "file": "icons-cash.svg"
+    },
+    {
+      "name": "Кошелёк",
+      "file": "icons-wallet.svg"
+    },
+    {
+      "name": "Корзина",
+      "file": "icons-basket.svg"
+    },
+    {
+      "name": "Покупки",
+      "file": "icons-shopping-cart.svg"
+    },
+    {
+      "name": "Пицца",
+      "file": "icons-pizza.svg"
+    },
+    {
+      "name": "Кофе",
+      "file": "icons-coffee.svg"
+    },
+    {
+      "name": "Мороженое",
+      "file": "icons-ice-cream.svg"
+    },
+    {
+      "name": "Инструменты",
+      "file": "icons-tools.svg"
+    },
+    {
+      "name": "Молоток",
+      "file": "icons-hammer.svg"
+    },
+    {
+      "name": "Будильник",
+      "file": "icons-alarm.svg"
+    },
+    {
+      "name": "Часы",
+      "file": "icons-clock.svg"
+    },
+    {
+      "name": "Колокол",
+      "file": "icons-bell.svg"
+    },
+    {
+      "name": "Письмо",
+      "file": "icons-mail.svg"
+    },
+    {
+      "name": "Телефон",
+      "file": "icons-phone.svg"
+    },
+    {
+      "name": "Геймпад",
+      "file": "icons-device-gamepad.svg"
+    },
+    {
+      "name": "Человек",
+      "file": "icons-user.svg"
+    },
+    {
+      "name": "Группа",
+      "file": "icons-users.svg"
+    },
+    {
+      "name": "Футболка",
+      "file": "icons-shirt.svg"
+    },
+    {
+      "name": "Рюкзак",
+      "file": "icons-backpack.svg"
+    },
+    {
+      "name": "Футбол",
+      "file": "icons-ball-football.svg"
+    },
+    {
+      "name": "Кости",
+      "file": "icons-dice.svg"
+    },
+    {
+      "name": "Цель",
+      "file": "icons-target.svg"
+    },
+    {
+      "name": "Внимание",
+      "file": "icons-alert-triangle.svg"
+    },
+    {
+      "name": "Вопрос",
+      "file": "icons-help.svg"
+    },
+    {
+      "name": "Информация",
+      "file": "icons-info-circle.svg"
+    },
+    {
+      "name": "Готово",
+      "file": "icons-check.svg"
+    },
+    {
+      "name": "Плюс",
+      "file": "icons-plus.svg"
+    },
+    {
+      "name": "Крестик",
+      "file": "icons-x.svg"
+    },
+    {
+      "name": "Бесконечность",
+      "file": "icons-infinity.svg"
+    }
+  ],
+  "stickers": [
+    {
+      "name": "Пальма",
+      "file": "stickers-1F334.svg"
+    },
+    {
+      "name": "Кактус",
+      "file": "stickers-1F335.svg"
+    },
+    {
+      "name": "Гибискус",
+      "file": "stickers-1F33A.svg"
+    },
+    {
+      "name": "Клевер",
+      "file": "stickers-1F340.svg"
+    },
+    {
+      "name": "Гриб",
+      "file": "stickers-1F344.svg"
+    },
+    {
+      "name": "Подсолнух",
+      "file": "stickers-1F33B.svg"
+    },
+    {
+      "name": "Ананас",
+      "file": "stickers-1F34D.svg"
+    },
+    {
+      "name": "Арбуз",
+      "file": "stickers-1F349.svg"
+    },
+    {
+      "name": "Кокос",
+      "file": "stickers-1F965.svg"
+    },
+    {
+      "name": "Вишня",
+      "file": "stickers-1F352.svg"
+    },
+    {
+      "name": "Бургер",
+      "file": "stickers-1F354.svg"
+    },
+    {
+      "name": "Пицца",
+      "file": "stickers-1F355.svg"
+    },
+    {
+      "name": "Пончик",
+      "file": "stickers-1F369.svg"
+    },
+    {
+      "name": "Мороженое",
+      "file": "stickers-1F366.svg"
+    },
+    {
+      "name": "Коктейль",
+      "file": "stickers-1F379.svg"
+    },
+    {
+      "name": "Планета",
+      "file": "stickers-1F30D.svg"
+    },
+    {
+      "name": "Волна",
+      "file": "stickers-1F30A.svg"
+    },
+    {
+      "name": "Радуга",
+      "file": "stickers-1F308.svg"
+    },
+    {
+      "name": "Рассвет",
+      "file": "stickers-1F305.svg"
+    },
+    {
+      "name": "Закат",
+      "file": "stickers-1F307.svg"
+    },
+    {
+      "name": "Луна",
+      "file": "stickers-1F319.svg"
+    },
+    {
+      "name": "Солнце",
+      "file": "stickers-1F31E.svg"
+    },
+    {
+      "name": "Огонь",
+      "file": "stickers-1F525.svg"
+    },
+    {
+      "name": "Взрыв",
+      "file": "stickers-1F4A5.svg"
+    },
+    {
+      "name": "Аллигатор",
+      "file": "stickers-1F40A.svg"
+    },
+    {
+      "name": "Акула",
+      "file": "stickers-1F988.svg"
+    },
+    {
+      "name": "Дельфин",
+      "file": "stickers-1F42C.svg"
+    },
+    {
+      "name": "Попугай",
+      "file": "stickers-1F99C.svg"
+    },
+    {
+      "name": "Фламинго",
+      "file": "stickers-1F9A9.svg"
+    },
+    {
+      "name": "Черепаха",
+      "file": "stickers-1F422.svg"
+    },
+    {
+      "name": "Осьминог",
+      "file": "stickers-1F419.svg"
+    },
+    {
+      "name": "Лапы",
+      "file": "stickers-1F43E.svg"
+    },
+    {
+      "name": "Лев",
+      "file": "stickers-1F981.svg"
+    },
+    {
+      "name": "Сова",
+      "file": "stickers-1F989.svg"
+    },
+    {
+      "name": "Лиса",
+      "file": "stickers-1F98A.svg"
+    },
+    {
+      "name": "Енот",
+      "file": "stickers-1F99D.svg"
+    },
+    {
+      "name": "Машина",
+      "file": "stickers-1F697.svg"
+    },
+    {
+      "name": "Такси",
+      "file": "stickers-1F695.svg"
+    },
+    {
+      "name": "Вертолёт",
+      "file": "stickers-1F681.svg"
+    },
+    {
+      "name": "Катер",
+      "file": "stickers-1F6A4.svg"
+    },
+    {
+      "name": "Ракета",
+      "file": "stickers-1F680.svg"
+    },
+    {
+      "name": "Дом",
+      "file": "stickers-1F3E0.svg"
+    },
+    {
+      "name": "Колесо",
+      "file": "stickers-1F3A1.svg"
+    },
+    {
+      "name": "Аттракцион",
+      "file": "stickers-1F3A2.svg"
+    },
+    {
+      "name": "Дартс",
+      "file": "stickers-1F3AF.svg"
+    },
+    {
+      "name": "Кости",
+      "file": "stickers-1F3B2.svg"
+    },
+    {
+      "name": "Кубок",
+      "file": "stickers-1F3C6.svg"
+    },
+    {
+      "name": "Гитара",
+      "file": "stickers-1F3B8.svg"
+    },
+    {
+      "name": "Бриллиант",
+      "file": "stickers-1F48E.svg"
+    },
+    {
+      "name": "Мешок",
+      "file": "stickers-1F4B0.svg"
+    },
+    {
+      "name": "Корона",
+      "file": "stickers-1F451.svg"
+    },
+    {
+      "name": "Подарок",
+      "file": "stickers-1F381.svg"
+    },
+    {
+      "name": "Геймпад",
+      "file": "stickers-1F3AE.svg"
+    },
+    {
+      "name": "Фотоаппарат",
+      "file": "stickers-1F4F8.svg"
+    },
+    {
+      "name": "Магнит",
+      "file": "stickers-1F9F2.svg"
+    },
+    {
+      "name": "НЛО",
+      "file": "stickers-1F6F8.svg"
+    },
+    {
+      "name": "Сёрфинг",
+      "file": "stickers-1F3C4.svg"
+    },
+    {
+      "name": "Краски",
+      "file": "stickers-1F3A8.svg"
+    },
+    {
+      "name": "Компас",
+      "file": "stickers-1F9ED.svg"
+    },
+    {
+      "name": "Метка",
+      "file": "stickers-1F4CD.svg"
+    }
+  ],
+  "emoji": [
+    {
+      "name": "Улыбка",
+      "file": "emoji-1f600.png"
+    },
+    {
+      "name": "Счастье",
+      "file": "emoji-1f603.png"
+    },
+    {
+      "name": "Радость",
+      "file": "emoji-1f604.png"
+    },
+    {
+      "name": "Сияние",
+      "file": "emoji-1f601.png"
+    },
+    {
+      "name": "Смех",
+      "file": "emoji-1f606.png"
+    },
+    {
+      "name": "Смущение",
+      "file": "emoji-1f605.png"
+    },
+    {
+      "name": "Слёзы",
+      "file": "emoji-1f602.png"
+    },
+    {
+      "name": "Хохот",
+      "file": "emoji-1f923.png"
+    },
+    {
+      "name": "Улыбаюсь",
+      "file": "emoji-1f642.png"
+    },
+    {
+      "name": "Перевёртыш",
+      "file": "emoji-1f643.png"
+    },
+    {
+      "name": "Подмигивание",
+      "file": "emoji-1f609.png"
+    },
+    {
+      "name": "Румянец",
+      "file": "emoji-1f60a.png"
+    },
+    {
+      "name": "Ангел",
+      "file": "emoji-1f607.png"
+    },
+    {
+      "name": "Любовь",
+      "file": "emoji-1f970.png"
+    },
+    {
+      "name": "Восторг",
+      "file": "emoji-1f60d.png"
+    },
+    {
+      "name": "Звёзды",
+      "file": "emoji-1f929.png"
+    },
+    {
+      "name": "Поцелуй",
+      "file": "emoji-1f618.png"
+    },
+    {
+      "name": "Вкусно",
+      "file": "emoji-1f60b.png"
+    },
+    {
+      "name": "Шалость",
+      "file": "emoji-1f61c.png"
+    },
+    {
+      "name": "Безумие",
+      "file": "emoji-1f92a.png"
+    },
+    {
+      "name": "Деньги",
+      "file": "emoji-1f911.png"
+    },
+    {
+      "name": "Объятия",
+      "file": "emoji-1f917.png"
+    },
+    {
+      "name": "Ой",
+      "file": "emoji-1f92d.png"
+    },
+    {
+      "name": "Тише",
+      "file": "emoji-1f92b.png"
+    },
+    {
+      "name": "Думаю",
+      "file": "emoji-1f914.png"
+    },
+    {
+      "name": "Секрет",
+      "file": "emoji-1f910.png"
+    },
+    {
+      "name": "Сомнение",
+      "file": "emoji-1f928.png"
+    },
+    {
+      "name": "Нейтральный",
+      "file": "emoji-1f610.png"
+    },
+    {
+      "name": "Скука",
+      "file": "emoji-1f644.png"
+    },
+    {
+      "name": "Ухмылка",
+      "file": "emoji-1f60f.png"
+    },
+    {
+      "name": "Облегчение",
+      "file": "emoji-1f625.png"
+    },
+    {
+      "name": "Удивление",
+      "file": "emoji-1f62e.png"
+    },
+    {
+      "name": "Зеваю",
+      "file": "emoji-1f62a.png"
+    },
+    {
+      "name": "Сон",
+      "file": "emoji-1f634.png"
+    },
+    {
+      "name": "Маска",
+      "file": "emoji-1f637.png"
+    },
+    {
+      "name": "Шок",
+      "file": "emoji-1f92f.png"
+    },
+    {
+      "name": "Вечеринка",
+      "file": "emoji-1f973.png"
+    },
+    {
+      "name": "Очки",
+      "file": "emoji-1f60e.png"
+    },
+    {
+      "name": "Умник",
+      "file": "emoji-1f913.png"
+    },
+    {
+      "name": "Ковбой",
+      "file": "emoji-1f920.png"
+    },
+    {
+      "name": "Плачу",
+      "file": "emoji-1f62d.png"
+    },
+    {
+      "name": "Крик",
+      "file": "emoji-1f631.png"
+    },
+    {
+      "name": "Злость",
+      "file": "emoji-1f621.png"
+    },
+    {
+      "name": "Чёртик",
+      "file": "emoji-1f608.png"
+    },
+    {
+      "name": "Привидение",
+      "file": "emoji-1f47b.png"
+    },
+    {
+      "name": "Пришелец",
+      "file": "emoji-1f47d.png"
+    },
+    {
+      "name": "Робот",
+      "file": "emoji-1f916.png"
+    },
+    {
+      "name": "Кот",
+      "file": "emoji-1f63a.png"
+    },
+    {
+      "name": "Котик",
+      "file": "emoji-1f638.png"
+    },
+    {
+      "name": "Котосмех",
+      "file": "emoji-1f639.png"
+    },
+    {
+      "name": "Влюблённость",
+      "file": "emoji-1f63b.png"
+    },
+    {
+      "name": "Испуг",
+      "file": "emoji-1f640.png"
+    },
+    {
+      "name": "Обезьянка",
+      "file": "emoji-1f648.png"
+    },
+    {
+      "name": "Класс",
+      "file": "emoji-1f44d.png"
+    },
+    {
+      "name": "Плохо",
+      "file": "emoji-1f44e.png"
+    },
+    {
+      "name": "Привет",
+      "file": "emoji-1f44b.png"
+    },
+    {
+      "name": "Сила",
+      "file": "emoji-1f4aa.png"
+    },
+    {
+      "name": "Спасибо",
+      "file": "emoji-1f64f.png"
+    },
+    {
+      "name": "Сердце",
+      "file": "emoji-2764.png"
+    },
+    {
+      "name": "Сердечки",
+      "file": "emoji-1f495.png"
+    },
+    {
+      "name": "Разлука",
+      "file": "emoji-1f494.png"
+    },
+    {
+      "name": "Сто",
+      "file": "emoji-1f4af.png"
+    },
+    {
+      "name": "Искры",
+      "file": "emoji-2728.png"
+    },
+    {
+      "name": "Звезда",
+      "file": "emoji-1f31f.png"
+    }
+  ],
+  "gif": [
+    {
+      "name": "Улыбка",
+      "file": "gif-1f600.gif"
+    },
+    {
+      "name": "Смех",
+      "file": "gif-1f602.gif"
+    },
+    {
+      "name": "Восторг",
+      "file": "gif-1f60d.gif"
+    },
+    {
+      "name": "Очки",
+      "file": "gif-1f60e.gif"
+    },
+    {
+      "name": "Подмигивание",
+      "file": "gif-1f609.gif"
+    },
+    {
+      "name": "Звёзды",
+      "file": "gif-1f929.gif"
+    },
+    {
+      "name": "Думаю",
+      "file": "gif-1f914.gif"
+    },
+    {
+      "name": "Праздник",
+      "file": "gif-1f973.gif"
+    },
+    {
+      "name": "Привидение",
+      "file": "gif-1f47b.gif"
+    },
+    {
+      "name": "Огонь",
+      "file": "gif-1f525.gif"
+    },
+    {
+      "name": "Ракета",
+      "file": "gif-1f680.gif"
+    },
+    {
+      "name": "Взрыв",
+      "file": "gif-1f4a5.gif"
+    },
+    {
+      "name": "Искры",
+      "file": "gif-2728.gif"
+    },
+    {
+      "name": "Класс",
+      "file": "gif-1f44d.gif"
+    },
+    {
+      "name": "Привет",
+      "file": "gif-1f44b.gif"
+    },
+    {
+      "name": "Сто",
+      "file": "gif-1f4af.gif"
+    },
+    {
+      "name": "Радуга",
+      "file": "gif-1f308.gif"
+    },
+    {
+      "name": "Кубок",
+      "file": "gif-1f3c6.gif"
+    },
+    {
+      "name": "Хлопушка",
+      "file": "gif-1f389.gif"
+    },
+    {
+      "name": "Бриллиант",
+      "file": "gif-1f48e.gif"
+    },
+    {
+      "name": "Кот",
+      "file": "gif-1f63b.gif"
+    },
+    {
+      "name": "Робот",
+      "file": "gif-1f916.gif"
+    },
+    {
+      "name": "Бургер",
+      "file": "gif-1f354.gif"
+    },
+    {
+      "name": "Подарок",
+      "file": "gif-1f381.gif"
+    },
+    {
+      "name": "Звезда",
+      "file": "gif-1f31f.gif"
+    },
+    {
+      "name": "Волна",
+      "file": "gif-1f30a.gif"
+    },
+    {
+      "name": "Музыка",
+      "file": "gif-1f3b6.gif"
+    }
+  ],
+  "photos": [
+    {
+      "name": "Майами-Бич 1",
+      "file": "photos-101977042.jpg",
+      "author": "Radomianin",
+      "license": "CC BY-SA 4.0",
+      "title": "Lifeguard stand, Miami Beach.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Lifeguard_stand,_Miami_Beach.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Панорама Майами 1",
+      "file": "photos-37063137.jpg",
+      "author": "Photograph by Don Ramey Logan",
+      "license": "CC BY 4.0",
+      "title": "Downtown Miami Skyline photo Don Ramey Logan.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Downtown_Miami_Skyline_photo_Don_Ramey_Logan.jpg",
+      "terms": "https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+      "name": "Маяк 1",
+      "file": "photos-93143008.jpg",
+      "author": "P. Hughes",
+      "license": "CC BY-SA 4.0",
+      "title": "Key West Lighthouse - Florida.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Key_West_Lighthouse_-_Florida.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Пальмы на закате 1",
+      "file": "photos-5115408.jpg",
+      "author": "Benjamin D. Esham / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "title": "Sunset behind palm trees.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sunset_behind_palm_trees.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Эверглейдс 1",
+      "file": "photos-83921574.jpg",
+      "author": "AndrewKPepper",
+      "license": "CC BY-SA 4.0",
+      "title": "Everglades 04.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Everglades_04.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Аллигатор 1",
+      "file": "photos-101606609.jpg",
+      "author": "Zygy",
+      "license": "CC0",
+      "title": "Alligator mississippiensis 113744549.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Alligator_mississippiensis_113744549.jpg",
+      "terms": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
+    {
+      "name": "Фламинго 1",
+      "file": "photos-34802921.jpg",
+      "author": "Wilfredo Rodríguez (Wilfredor)",
+      "license": "CC0",
+      "title": "Phoenicopterus ruber in São Paulo Zoo.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Phoenicopterus_ruber_in_S%C3%A3o_Paulo_Zoo.jpg",
+      "terms": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
+    {
+      "name": "Дельфин 1",
+      "file": "photos-133508439.jpg",
+      "author": "NPS photo",
+      "license": "Public domain",
+      "title": "Bottlenose Dolphin swimming in the Florida Bay. (b4a6f281-1be2-4c81-8140-fdcdb994b882).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Bottlenose_Dolphin_swimming_in_the_Florida_Bay._(b4a6f281-1be2-4c81-8140-fdcdb994b882).jpg",
+      "terms": ""
+    },
+    {
+      "name": "Морская черепаха 1",
+      "file": "photos-200809951.jpg",
+      "author": "SamarBloom",
+      "license": "CC BY-SA 4.0",
+      "title": "Green sea turtle, Egypt0.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Green_sea_turtle,_Egypt0.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Пеликан 1",
+      "file": "photos-8964085.jpg",
+      "author": "Korall",
+      "license": "CC BY 3.0",
+      "title": "Brown pelican splash.JPG",
+      "source": "https://commons.wikimedia.org/wiki/File:Brown_pelican_splash.JPG",
+      "terms": "https://creativecommons.org/licenses/by/3.0"
+    },
+    {
+      "name": "Кабриолет 1",
+      "file": "photos-169206941.jpg",
+      "author": "Coolalabright",
+      "license": "CC BY 4.0",
+      "title": "1967 Ford Mustang 289 V8 Convertible.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:1967_Ford_Mustang_289_V8_Convertible.jpg",
+      "terms": "https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+      "name": "Такси 1",
+      "file": "photos-149430342.jpg",
+      "author": "S5A-0043",
+      "license": "CC BY 4.0",
+      "title": "(USA-New York) NYC Medallion Cab Toyota RAV4 NY-Taxi-Y202490C 2024-06-15.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:(USA-New_York)_NYC_Medallion_Cab_Toyota_RAV4_NY-Taxi-Y202490C_2024-06-15.jpg",
+      "terms": "https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+      "name": "Мотоцикл 1",
+      "file": "photos-172235005.jpg",
+      "author": "Chris Woodrich",
+      "license": "CC BY-SA 4.0",
+      "title": "Harley-Davidson Street Glide parked at Hogs for Hospice, Leamington, Ontario, 2025-08-02 04.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Harley-Davidson_Street_Glide_parked_at_Hogs_for_Hospice,_Leamington,_Ontario,_2025-08-02_04.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Самолёт 1",
+      "file": "photos-80204558.jpg",
+      "author": "Matti Blume",
+      "license": "CC BY-SA 4.0",
+      "title": "Cessna, Strausberg (P1090026).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Cessna,_Strausberg_(P1090026).jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Парусник 1",
+      "file": "photos-386072.jpg",
+      "author": "Steve Evans from Bangalore, India",
+      "license": "CC BY 2.0",
+      "title": "Mozambique - traditional sailboat.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Mozambique_-_traditional_sailboat.jpg",
+      "terms": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+      "name": "Ки-Уэст 1",
+      "file": "photos-28236956.jpg",
+      "author": "Acroterion",
+      "license": "CC BY-SA 4.0",
+      "title": "Key West Lighthouse FL1.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Key_West_Lighthouse_FL1.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Неон 1",
+      "file": "photos-175919926.jpg",
+      "author": "Photograph: Radomianin",
+      "license": "Public domain",
+      "title": "The Carlyle (neon sign), Miami Beach, east view up, 2018-08-21.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Carlyle_(neon_sign),_Miami_Beach,_east_view_up,_2018-08-21.jpg",
+      "terms": ""
+    },
+    {
+      "name": "Гибискус 1",
+      "file": "photos-176638326.jpg",
+      "author": "சு.பத்மா",
+      "license": "CC BY-SA 4.0",
+      "title": "Red hibiscus flower(tropical hibiscus).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Red_hibiscus_flower(tropical_hibiscus).jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Тропический пляж 1",
+      "file": "photos-110886928.jpg",
+      "author": "© Vyacheslav Argenberg",
+      "license": "CC BY 4.0",
+      "title": "Koh Mak (island), Thailand, Palm trees on the beach.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Koh_Mak_(island),_Thailand,_Palm_trees_on_the_beach.jpg",
+      "terms": "https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+      "name": "Коралловый риф 1",
+      "file": "photos-59609761.jpg",
+      "author": "jadhav vikram",
+      "license": "CC BY-SA 4.0",
+      "title": "Coral reef fish swim above the coral slope.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Coral_reef_fish_swim_above_the_coral_slope.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Майами-Бич 2",
+      "file": "photos-109486171.jpg",
+      "author": "Photograph: Radomianin",
+      "license": "Public domain",
+      "title": "Boulevard Hotel (Neon sign), Miami Beach.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Boulevard_Hotel_(Neon_sign),_Miami_Beach.jpg",
+      "terms": ""
+    },
+    {
+      "name": "Панорама Майами 2",
+      "file": "photos-15107472.jpg",
+      "author": "Daniel Christensen",
+      "license": "CC BY-SA 3.0",
+      "title": "Downtown Miami skyline May 2011.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Downtown_Miami_skyline_May_2011.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "name": "Маяк 2",
+      "file": "photos-15188073.jpg",
+      "author": "Averette",
+      "license": "CC BY 3.0",
+      "title": "Key West Lighthouse 20080728.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Key_West_Lighthouse_20080728.jpg",
+      "terms": "https://creativecommons.org/licenses/by/3.0"
+    },
+    {
+      "name": "Пальмы на закате 2",
+      "file": "photos-20702465.jpg",
+      "author": "Lawrence Rayner",
+      "license": "CC BY 2.0",
+      "title": "Palm Sunset.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Palm_Sunset.jpg",
+      "terms": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+      "name": "Эверглейдс 2",
+      "file": "photos-83921575.jpg",
+      "author": "AndrewKPepper",
+      "license": "CC BY-SA 4.0",
+      "title": "Everglades 02.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Everglades_02.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Аллигатор 2",
+      "file": "photos-6424811.jpg",
+      "author": "Ianaré Sévi",
+      "license": "CC BY-SA 3.0",
+      "title": "Alligator mississippiensis yawn.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Alligator_mississippiensis_yawn.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "name": "Фламинго 2",
+      "file": "photos-79478463.jpg",
+      "author": "Roger Culos",
+      "license": "CC BY-SA 4.0",
+      "title": "Phoenicopterus ruber MHNT.ZOO.2010.11.64.1.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Phoenicopterus_ruber_MHNT.ZOO.2010.11.64.1.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Дельфин 2",
+      "file": "photos-107170485.jpg",
+      "author": "Kiloueka",
+      "license": "CC0",
+      "title": "Common Bottlenose Dolphin (Tursiops truncatus) Catalina swimming in front of boat.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Common_Bottlenose_Dolphin_(Tursiops_truncatus)_Catalina_swimming_in_front_of_boat.jpg",
+      "terms": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
+    {
+      "name": "Морская черепаха 2",
+      "file": "photos-200809962.jpg",
+      "author": "SamarBloom",
+      "license": "CC BY-SA 4.0",
+      "title": "Green sea turtle, Egypt1.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Green_sea_turtle,_Egypt1.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Пеликан 2",
+      "file": "photos-112422883.jpg",
+      "author": "Andy Morffew from Itchen Abbas, Hampshire, UK",
+      "license": "CC BY 2.0",
+      "title": "Brown Pelican Flyby (6498537791).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Brown_Pelican_Flyby_(6498537791).jpg",
+      "terms": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+      "name": "Кабриолет 2",
+      "file": "photos-144923006.jpg",
+      "author": "View of a Ford Mustang in the Hedingham Castle Classic and Vintage Car Show by Robert Lamb",
+      "license": "CC BY-SA 2.0",
+      "title": "View of a Ford Mustang in the Hedingham Castle Classic and Vintage Car Show - geograph.org.uk - 6242373.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:View_of_a_Ford_Mustang_in_the_Hedingham_Castle_Classic_and_Vintage_Car_Show_-_geograph.org.uk_-_6242373.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    {
+      "name": "Такси 2",
+      "file": "photos-61780084.jpg",
+      "author": "Ermell",
+      "license": "CC BY-SA 4.0",
+      "title": "New York Yellow cab Ford Crown Victoria 1020716.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:New_York_Yellow_cab_Ford_Crown_Victoria_1020716.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Мотоцикл 2",
+      "file": "photos-172235015.jpg",
+      "author": "Chris Woodrich",
+      "license": "CC BY-SA 4.0",
+      "title": "Harley-Davidson Road Glide parked at Hogs for Hospice, Leamington, Ontario, 2025-08-02 04.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Harley-Davidson_Road_Glide_parked_at_Hogs_for_Hospice,_Leamington,_Ontario,_2025-08-02_04.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Самолёт 2",
+      "file": "photos-32421394.jpg",
+      "author": "Nick Dean derivative work: MagentaGreen, Frze",
+      "license": "CC BY-SA 3.0",
+      "title": "WRM Airplane - Flugzeug Cessna 172.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:WRM_Airplane_-_Flugzeug_Cessna_172.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "name": "Парусник 2",
+      "file": "photos-162850583.jpg",
+      "author": "Helilav1",
+      "license": "CC0",
+      "title": "Sailboat on Ocean Framed by Colorful Poles.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sailboat_on_Ocean_Framed_by_Colorful_Poles.jpg",
+      "terms": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
+    {
+      "name": "Ки-Уэст 2",
+      "file": "photos-28236701.jpg",
+      "author": "Acroterion",
+      "license": "CC BY-SA 4.0",
+      "title": "Key West Lighthouse light FL2.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Key_West_Lighthouse_light_FL2.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Неон 2",
+      "file": "photos-175919914.jpg",
+      "author": "Photograph: Radomianin",
+      "license": "Public domain",
+      "title": "The Carlyle, Miami Beach, east view up, 2018-08-21.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Carlyle,_Miami_Beach,_east_view_up,_2018-08-21.jpg",
+      "terms": ""
+    },
+    {
+      "name": "Гибискус 2",
+      "file": "photos-163731466.jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "title": "Hibiscus sp. (tropical hibiscus) 4.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Hibiscus_sp._(tropical_hibiscus)_4.jpg",
+      "terms": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+      "name": "Тропический пляж 2",
+      "file": "photos-110878403.jpg",
+      "author": "© Vyacheslav Argenberg",
+      "license": "CC BY 4.0",
+      "title": "Koh Mak (island), Thailand, Sunset on the beach with coconut palms.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Koh_Mak_(island),_Thailand,_Sunset_on_the_beach_with_coconut_palms.jpg",
+      "terms": "https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+      "name": "Коралловый риф 2",
+      "file": "photos-24934946.jpg",
+      "author": "Jerry Reid, U.S. Fish and Wildlife Service",
+      "license": "Public domain",
+      "title": "Underwater photo of coral reef.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Underwater_photo_of_coral_reef.jpg",
+      "terms": ""
+    },
+    {
+      "name": "Майами-Бич 3",
+      "file": "photos-20031282.jpg",
+      "author": "Marc Ryckaert",
+      "license": "CC BY 3.0",
+      "title": "Miami Beach R02.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Miami_Beach_R02.jpg",
+      "terms": "https://creativecommons.org/licenses/by/3.0"
+    },
+    {
+      "name": "Панорама Майами 3",
+      "file": "photos-18665592.jpg",
+      "author": "LonnyPaul",
+      "license": "CC BY-SA 3.0",
+      "title": "Downtown Miami Skyline (Southern View).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Downtown_Miami_Skyline_(Southern_View).jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "name": "Маяк 3",
+      "file": "photos-195323177.jpg",
+      "author": "Pete Markham",
+      "license": "CC BY-SA 4.0",
+      "title": "Florida Keys Trip - Key West Lighthouse - Jan 2026.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Florida_Keys_Trip_-_Key_West_Lighthouse_-_Jan_2026.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Пальмы на закате 3",
+      "file": "photos-172884491.jpg",
+      "author": "Don Miller",
+      "license": "CC BY 2.0",
+      "title": "HDR Florida sunset1.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:HDR_Florida_sunset1.jpg",
+      "terms": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+      "name": "Эверглейдс 3",
+      "file": "photos-83921585.jpg",
+      "author": "AndrewKPepper",
+      "license": "CC BY-SA 4.0",
+      "title": "Everglades 01.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Everglades_01.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Аллигатор 3",
+      "file": "photos-6424341.jpg",
+      "author": "Ianaré Sévi",
+      "license": "CC BY-SA 3.0",
+      "title": "Alligator mississippiensis 2 babies.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Alligator_mississippiensis_2_babies.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "name": "Фламинго 3",
+      "file": "photos-47757055.jpg",
+      "author": "Charles J. Sharp",
+      "license": "CC BY-SA 4.0",
+      "title": "American flamingos (Phoenicopterus ruber) Cu.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:American_flamingos_(Phoenicopterus_ruber)_Cu.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Дельфин 3",
+      "file": "photos-26095102.jpg",
+      "author": "Dolphin Embassy",
+      "license": "CC BY-SA 3.0",
+      "title": "Contact with free bottlenose dolphins.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Contact_with_free_bottlenose_dolphins.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "name": "Морская черепаха 3",
+      "file": "photos-135099193.jpg",
+      "author": "Narrissa P. Spies",
+      "license": "CC BY-SA 4.0",
+      "title": "Green Turtle Keaukaha.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Green_Turtle_Keaukaha.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Пеликан 3",
+      "file": "photos-112426325.jpg",
+      "author": "Andy Morffew from Itchen Abbas, Hampshire, UK",
+      "license": "CC BY 2.0",
+      "title": "Brown Pelican in flight (6827483835).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Brown_Pelican_in_flight_(6827483835).jpg",
+      "terms": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+      "name": "Кабриолет 3",
+      "file": "photos-17236670.jpg",
+      "author": "Sicnag",
+      "license": "CC BY 2.0",
+      "title": "Ford Mustang Convertible 1965 (2).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Ford_Mustang_Convertible_1965_(2).jpg",
+      "terms": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+      "name": "Такси 3",
+      "file": "photos-155737276.jpg",
+      "author": "Marc-Lautenbacher",
+      "license": "CC BY-SA 4.0",
+      "title": "Yellow cab on Times Square Manhattan - New York City.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Yellow_cab_on_Times_Square_Manhattan_-_New_York_City.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Мотоцикл 3",
+      "file": "photos-35991891.jpg",
+      "author": "Photo by CEphoto, Uwe Aranas or alternatively © CEphoto, Uwe Aranas",
+      "license": "CC BY-SA 3.0",
+      "title": "Xanten Germany Harley-Davidson-on-market-square-02.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Xanten_Germany_Harley-Davidson-on-market-square-02.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "name": "Самолёт 3",
+      "file": "photos-12390114.jpg",
+      "author": "Donald F. Bitz",
+      "license": "CC BY 3.0",
+      "title": "Cessna 172 Black Rock Desert.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Cessna_172_Black_Rock_Desert.jpg",
+      "terms": "https://creativecommons.org/licenses/by/3.0"
+    },
+    {
+      "name": "Парусник 3",
+      "file": "photos-91009635.jpg",
+      "author": "RiggingDr",
+      "license": "CC BY-SA 4.0",
+      "title": "Sailboat Wisdom.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sailboat_Wisdom.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Ки-Уэст 3",
+      "file": "photos-54929222.jpg",
+      "author": "Rosario Minutoli",
+      "license": "CC BY 3.0",
+      "title": "Key West Lighthouse 03 @minutoli.JPG",
+      "source": "https://commons.wikimedia.org/wiki/File:Key_West_Lighthouse_03_@minutoli.JPG",
+      "terms": "https://creativecommons.org/licenses/by/3.0"
+    },
+    {
+      "name": "Гибискус 3",
+      "file": "photos-163731482.jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "title": "Hibiscus sp. (tropical hibiscus) 16.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Hibiscus_sp._(tropical_hibiscus)_16.jpg",
+      "terms": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+      "name": "Тропический пляж 3",
+      "file": "photos-110878402.jpg",
+      "author": "© Vyacheslav Argenberg",
+      "license": "CC BY 4.0",
+      "title": "Koh Mak (island), Thailand, Sunset on the beach with palms.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Koh_Mak_(island),_Thailand,_Sunset_on_the_beach_with_palms.jpg",
+      "terms": "https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+      "name": "Коралловый риф 3",
+      "file": "photos-24932196.jpg",
+      "author": "Jim Maragos, U.S. Fish and Wildlife Service",
+      "license": "Public domain",
+      "title": "Coral reef fish pacific blue tan paracanthurus hepatus.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Coral_reef_fish_pacific_blue_tan_paracanthurus_hepatus.jpg",
+      "terms": ""
+    },
+    {
+      "name": "Майами-Бич 4",
+      "file": "photos-96680333.jpg",
+      "author": "Photograph: Radomianin",
+      "license": "Public domain",
+      "title": "Miami Beach Federal Building.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Miami_Beach_Federal_Building.jpg",
+      "terms": ""
+    },
+    {
+      "name": "Панорама Майами 4",
+      "file": "photos-40050833.jpg",
+      "author": "Photograph by Don Ramey Logan",
+      "license": "CC BY 4.0",
+      "title": "Downtown Miami wide photo Don Ramey Logan.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Downtown_Miami_wide_photo_Don_Ramey_Logan.jpg",
+      "terms": "https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+      "name": "Маяк 4",
+      "file": "photos-195323179.jpg",
+      "author": "Pete Markham",
+      "license": "CC BY-SA 4.0",
+      "title": "Florida Keys Trip - Key West Lighthouse - Jan 2026 - Lens.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Florida_Keys_Trip_-_Key_West_Lighthouse_-_Jan_2026_-_Lens.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Пальмы на закате 4",
+      "file": "photos-24320838.jpg",
+      "author": "Serge Melki from Indianapolis, USA",
+      "license": "CC BY 2.0",
+      "title": "Under the palm tree (5889915132).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Under_the_palm_tree_(5889915132).jpg",
+      "terms": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+      "name": "Эверглейдс 4",
+      "file": "photos-83921576.jpg",
+      "author": "AndrewKPepper",
+      "license": "CC BY-SA 4.0",
+      "title": "Everglades 03.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Everglades_03.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Аллигатор 4",
+      "file": "photos-127424894.jpg",
+      "author": "Rhododendrites",
+      "license": "CC BY-SA 4.0",
+      "title": "Alligator (94852).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Alligator_(94852).jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Фламинго 4",
+      "file": "photos-30365874.jpg",
+      "author": "Didier Descouens",
+      "license": "CC BY-SA 4.0",
+      "title": "Phoenicopterus ruber MHNT.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Phoenicopterus_ruber_MHNT.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Дельфин 4",
+      "file": "photos-107170487.jpg",
+      "author": "Kiloueka",
+      "license": "CC0",
+      "title": "Common Bottlenose Dolphin (Tursiops truncatus) Catalina swimming.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Common_Bottlenose_Dolphin_(Tursiops_truncatus)_Catalina_swimming.jpg",
+      "terms": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
+    {
+      "name": "Морская черепаха 4",
+      "file": "photos-24886132.jpg",
+      "author": "Pattavina Pete, U.S. Fish and Wildlife Service",
+      "license": "Public domain",
+      "title": "Green sea turtle underwater animal.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Green_sea_turtle_underwater_animal.jpg",
+      "terms": ""
+    },
+    {
+      "name": "Пеликан 4",
+      "file": "photos-189456348.jpg",
+      "author": "SpongeLover08",
+      "license": "CC0",
+      "title": "Brown Pelican in flight.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Brown_Pelican_in_flight.jpg",
+      "terms": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
+    {
+      "name": "Кабриолет 4",
+      "file": "photos-74619640.jpg",
+      "author": "Reinhold Möller",
+      "license": "CC BY-SA 4.0",
+      "title": "Ford Mustang Cabrio cockpit Kulmbach 2018 61703212.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Ford_Mustang_Cabrio_cockpit_Kulmbach_2018_61703212.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Такси 4",
+      "file": "photos-19499119.jpg",
+      "author": "Joolack",
+      "license": "CC BY-SA 3.0",
+      "title": "1987 Chevrolet Caprice New York Taxi Cab.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:1987_Chevrolet_Caprice_New_York_Taxi_Cab.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "name": "Мотоцикл 4",
+      "file": "photos-35898403.jpg",
+      "author": "Photo by CEphoto, Uwe Aranas or alternatively © CEphoto, Uwe Aranas",
+      "license": "CC BY-SA 4.0",
+      "title": "Xanten Germany Harley-Davidson-on-market-square-01.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Xanten_Germany_Harley-Davidson-on-market-square-01.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Самолёт 4",
+      "file": "photos-32421393.jpg",
+      "author": "Nick Dean derivative work: MagentaGreen, Frze",
+      "license": "CC BY-SA 3.0",
+      "title": "WRM Airplane - Flugzeug Cessna 172 m.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:WRM_Airplane_-_Flugzeug_Cessna_172_m.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "name": "Парусник 4",
+      "file": "photos-64007073.jpg",
+      "author": "Seabee314",
+      "license": "CC0",
+      "title": "Sailboat in the ocean.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sailboat_in_the_ocean.jpg",
+      "terms": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
+    {
+      "name": "Ки-Уэст 4",
+      "file": "photos-28236848.jpg",
+      "author": "Acroterion",
+      "license": "CC BY-SA 4.0",
+      "title": "Key West Lighthouse oil house FL1.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Key_West_Lighthouse_oil_house_FL1.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "name": "Гибискус 4",
+      "file": "photos-163731485.jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "title": "Hibiscus sp. (tropical hibiscus) 19.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Hibiscus_sp._(tropical_hibiscus)_19.jpg",
+      "terms": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+      "name": "Тропический пляж 4",
+      "file": "photos-117961866.jpg",
+      "author": "© Vyacheslav Argenberg",
+      "license": "CC BY 4.0",
+      "title": "Malapascua (island), White sand beach and coconut palm trees, Philippines.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Malapascua_(island),_White_sand_beach_and_coconut_palm_trees,_Philippines.jpg",
+      "terms": "https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+      "name": "Коралловый риф 4",
+      "file": "photos-24932172.jpg",
+      "author": "Amanda Meyer, U.S. Fish and Wildlife Service",
+      "license": "Public domain",
+      "title": "Chromis reef fish and staghorn coral underwater scenic.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Chromis_reef_fish_and_staghorn_coral_underwater_scenic.jpg",
+      "terms": ""
+    }
+  ]
+}
