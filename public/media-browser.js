@@ -226,8 +226,8 @@ export function openMediaLibrary({sets,current,resolveAsset,cropImage,accept}) {
     active=id;modal.dataset.section=id
     for(const b of q('.media-tabs').children)b.setAttribute('aria-pressed',String(b.dataset.kind===id))
     q('.media-credit').textContent=sections.find(row=>row[0]===id)[2]
-    search.value=''
     render()
+    if(online.checked && search.value.trim()){clearTimeout(timer);timer=null;void more()}
   }
   for(const [id,label] of sections){
     const b=document.createElement('button')

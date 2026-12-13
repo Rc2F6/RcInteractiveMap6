@@ -75,6 +75,7 @@ async function listRelevantProcesses() {
 
 const assets = new Map([
   ['/order-preview.js', 'order-preview.js'],
+  ['/photo-viewer.js', 'photo-viewer.js'],
   ['/media-search.js', 'media-search.js'],
   ['/media-browser.js', 'media-browser.js'],
   ['/smart-cutout.js', 'smart-cutout.js'],

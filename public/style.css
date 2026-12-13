@@ -1129,7 +1129,14 @@ dialog::backdrop { background: #0009; }
 #custom-icon-picker .icon-picker-selected{outline:3px solid var(--accent);outline-offset:-3px}
 .popup-hero a{cursor:zoom-in}
 dialog.photo-viewer{padding:0;max-width:96vw;max-height:94dvh;border:none;border-radius:14px;overflow:hidden}
-.photo-viewer .popup-img{display:block;object-fit:contain;width:auto;height:auto;max-width:96vw;max-height:94dvh;aspect-ratio:auto;margin:0;cursor:zoom-out}
+dialog.photo-viewer{width:96vw;height:94dvh;background:#100f16;color:white}
+.photo-viewer::backdrop{background:#08060cdc}
+.photo-stage{width:100%;height:100%;overflow:auto;overscroll-behavior:contain}
+.photo-stage img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;cursor:zoom-in}
+.photo-stage.zoomed img{width:200%;height:200%;cursor:zoom-out}
+.photo-viewer .photo-prev,.photo-viewer .photo-next{top:50%;transform:translateY(-50%)}
+.photo-viewer .photo-prev{left:10px;right:auto}
+.photo-viewer output{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);padding:5px 12px;border-radius:16px;background:#15101cc9;color:white;pointer-events:none}
 .photo-viewer button{position:absolute;right:10px;top:10px;background:#15101cc9;color:white;border:1px solid #fff5;border-radius:50%;width:38px;height:38px;font-size:23px;cursor:pointer}
 dialog::backdrop{background:#0d091b9e;backdrop-filter:blur(4px)}
 #backdrop-editor .bg-stage{width:fit-content;max-width:100%;justify-self:center;border:2px solid var(--accent);box-shadow:0 0 0 3px #18132852}

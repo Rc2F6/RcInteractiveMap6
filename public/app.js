@@ -1,3 +1,4 @@
+import {viewPhoto} from './photo-viewer.js'
 import {smartCutout} from './smart-cutout.js'
 import {authorData, fetchAuthorMap, mergeAuthor, baselineKey, pinsKey, iconsKey, categoriesKey} from './author-sync.js'
 
@@ -784,6 +785,7 @@ function resolveAsset(url) {
 function markerImageSrc(src) {
   if (typeof src !== 'string' || !src) return src
   if (/^(?:https?:|data:image\/|blob:|leonida:)/i.test(src)) return src
+  if (/^[a-f0-9]{14}\.jpg$/i.test(src)) return resolveAsset('reference-map/gazeta-media/'+src)
   let p = src.replace(/^\//, '')
   if (!/^(reference-map\/|images\/)/.test(p)) p = 'reference-map/media/' + p
   return resolveAsset(p)
@@ -896,16 +898,7 @@ function openPopup(point) {
     heroImg.onerror = showImage
     heroLink.onclick = event => {
       event.preventDefault()
-      const viewer = document.createElement('dialog')
-      viewer.className = 'photo-viewer'
-      const close = document.createElement('button')
-      close.textContent = '×'
-      close.setAttribute('aria-label', t('closeCard'))
-      viewer.append(heroImg.cloneNode(), close)
-      viewer.onclick = () => viewer.close()
-      viewer.onclose = () => viewer.remove()
-      document.body.append(viewer)
-      viewer.showModal()
+      viewPhoto(images, images[index-1], heroImg.alt, lang === 'en')
     }
     heroLink.append(heroImg)
     heroWrap.append(heroLink)
