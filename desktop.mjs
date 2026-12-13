@@ -74,6 +74,7 @@ async function listRelevantProcesses() {
 
 const assets = new Map([
   ['/order-preview.js', 'order-preview.js'],
+  ['/author-sync.js', 'author-sync.js'],
   ['/initial-map.json', 'initial-map.json'],
   ['/reference-map.js', 'reference-map.js'],
   ['/reference-map/atlas.json', 'reference-map/atlas.json'],
@@ -225,7 +226,7 @@ function buildCsp() {
     "style-src 'self' 'unsafe-inline' leonida:",
     "style-src-elem 'self' 'unsafe-inline' leonida:",
     "img-src 'self' data: blob: leonida:",
-    "connect-src 'self' leonida:",
+    "connect-src 'self' leonida: https://raw.githubusercontent.com/Rc2F6/RcInteractiveMap6/main/public/initial-map.json",
     "font-src 'self' data: leonida:",
     "frame-ancestors 'none'",
     "base-uri 'self'",

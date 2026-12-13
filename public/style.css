@@ -80,7 +80,7 @@ input[type=search]::placeholder { color: rgba(254, 232, 234, 0.65); }
 .settings-appearance {display:flex;gap:8px}
 #theme-toggle,#check-update {display:flex;align-items:center;justify-content:center;gap:9px}
 #theme-toggle {flex:1}
-#check-update {width:38px;padding:0;flex:none}
+#updates-dialog{width:min(420px,94vw)}
 #check-update:disabled svg {animation:check-spin 1.2s linear infinite}
 @keyframes check-spin {to{transform:rotate(360deg)}}
 .theme-dot {width:13px;height:13px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px #fff3}
@@ -1095,7 +1095,7 @@ dialog::backdrop { background: #0009; }
 /* Settings, category lookup and shared theme surfaces */
 #tab-settings .actions,#tab-settings .settings-appearance{display:contents}
 #tab-settings:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:10px}
-#atlas-sidebar #tab-settings :is(#backup-save,#backup-load,#edit-icons,#theme-editor-open){
+#atlas-sidebar #tab-settings :is(#backup-save,#backup-load,#edit-icons,#theme-editor-open,#updates-open){
  width:min(100%,290px);margin:0;min-height:38px;flex:none;display:flex;align-items:center;justify-content:center;
  border-radius:20px;border:1px solid var(--panel-border);background:var(--btn-bg);color:inherit;font:600 14px 'Segoe UI';cursor:pointer}
 #atlas-sidebar #tab-settings button:hover{background:var(--btn-hover)}
@@ -1183,3 +1183,10 @@ dialog::backdrop{background:#0d091b9e;backdrop-filter:blur(4px)}
 @media(max-width:550px){#backdrop-editor .bg-stage{z-index:2}}
 .icon-workshop .is-inspector .is-merge{flex:none;font:600 11px 'Segoe UI';margin:0 6px 6px;padding:6px 2px;border:1px solid var(--is-edge);border-radius:5px;color:var(--is-text);background:var(--is-input);cursor:pointer}
 .icon-workshop .is-inspector .is-merge:disabled{opacity:.45;cursor:default}
+
+#updates-dialog > button{display:flex;align-items:center;gap:12px;text-align:left;font-size:14px;font-weight:600;min-height:46px}
+#updates-dialog svg{flex:none;color:var(--accent)}
+#updates-dialog p{font-size:13px;line-height:1.45;margin:-6px 4px 0;overflow-wrap:anywhere}
+#updates-dialog #program-result{padding-bottom:13px;border-bottom:1px solid var(--panel-border)}
+#updates-dialog button:disabled{opacity:.65;cursor:wait}
+#sync-hint{opacity:.8}

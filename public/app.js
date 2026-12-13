@@ -1,3 +1,4 @@
+import {authorData, fetchAuthorMap, mergeAuthor, baselineKey, pinsKey, iconsKey, categoriesKey} from './author-sync.js'
 
 function debugLog(msg, extra = null) {
   const entry = `[${new Date().toISOString()}] ${msg}` + (extra !== null ? ` | ${JSON.stringify(extra)}` : '')
@@ -611,12 +612,82 @@ function initAppearance() {
   color.onclose = () => toggle.setAttribute('aria-expanded','false')
 }
 
+async function synchronizeAuthor() {
+  const remote = await fetchAuthorMap()
+  await pendingPinWrite
+  let merged
+  await mapDatabase(['markers','progress'], 'readwrite', tx => {
+    const store = tx.objectStore('markers')
+    const progress = tx.objectStore('progress')
+    const markers = store.getAll()
+    const pins = progress.get(pinsKey)
+    const icons = progress.get(iconsKey)
+    const categories = progress.get(categoriesKey)
+    const prior = progress.get(baselineKey)
+    const fallback = (key, value) => {
+      try { return JSON.parse(storageGet(key)) ?? value } catch { return value }
+    }
+    prior.onsuccess = () => {
+      const local = {markers:markers.result, pins:pins.result ?? fallback(pinsKey, []),
+        workshop:icons.result ?? iconWorkshop, categories:categories.result ?? fallback(categoriesKey, [])}
+      merged = mergeAuthor(local,remote,prior.result)
+      const current = new Map(local.markers.map(m => [m.key,m]))
+      for (const row of merged.markers) if (current.get(row.key) !== row) store.put(row)
+      progress.put(merged.pins,pinsKey)
+      progress.put(merged.workshop,iconsKey)
+      progress.put(merged.categories,categoriesKey)
+      progress.put(remote,baselineKey)
+    }
+  })
+  for (const [key,value] of [[pinsKey,merged.pins],[iconsKey,merged.workshop],[categoriesKey,merged.categories]]) {
+    storageSet(key,JSON.stringify(value))
+  }
+  return merged
+}
+
 function initUpdateUI() {
+  const dialog = get('updates-dialog')
+  const sync = get('sync-author')
+  const message = get('sync-result')
+  const close = get('updates-close')
   const check = get('check-update')
+  get('updates-open').onclick = () => dialog.showModal()
+  close.onclick = () => dialog.close()
+  dialog.oncancel = e => { if (close.disabled) e.preventDefault() }
+  sync.onclick = async () => {
+    if (backupBusy || !backupReady) return
+    const ru = lang === 'ru'
+    sync.disabled = check.disabled = close.disabled = true
+    message.hidden = false
+    message.textContent = ru ? 'Загружаем метки с GitHub…' : 'Loading markers from GitHub…'
+    let committed = false
+    try {
+      const {changed,kept} = await synchronizeAuthor()
+      committed = true
+      cpIconCache.clear()
+      await loadMap(selectedMap)
+      await saveAutomaticBackup()
+      message.textContent = ru
+        ? 'Синхронизация завершена. Изменено меток — ' + changed + '. Сохранено местных правок и удалений — ' + kept + '.'
+        : 'Sync complete. Markers changed: ' + changed + '. Local overrides kept: ' + kept + '.'
+    } catch (error) {
+      debugLog('AUTHOR_SYNC_ERROR',{message:String(error)})
+      message.textContent = committed
+        ? (ru ? 'Метки сохранены. Откройте карту заново.' : 'Markers saved. Reopen the map.')
+        : (ru ? 'Не удалось получить или сохранить метки. Проверьте подключение и повторите.' : 'Could not load or save markers. Check your connection and try again.')
+    } finally {
+      sync.disabled = check.disabled = close.disabled = false
+    }
+  }
   const status = get('update-status')
   get('installed-version').textContent = 'v' + document.querySelector('meta[name="atlas-version"]').content
+  const display = () => {
+    get('program-result').textContent = get('installed-version').textContent + (status.hidden ? '' : ' · ' + status.textContent)
+  }
+  new MutationObserver(display).observe(status,{childList:true,attributes:true})
+  display()
   check.onclick = async () => {
-    check.disabled = true
+    sync.disabled = check.disabled = true
     status.hidden = false
     status.textContent = lang === 'ru' ? 'Проверка обновлений…' : 'Checking for updates…'
     try {
@@ -635,7 +706,7 @@ function initUpdateUI() {
       }
     } catch {
       status.textContent = lang === 'ru' ? 'Не удалось проверить обновления.' : 'Update check failed.'
-    } finally { check.disabled = false }
+    } finally { sync.disabled = check.disabled = false }
   }
   if (window.atlas?.updateStatus) {
     const refreshUpdate = async () => {
@@ -2238,9 +2309,12 @@ function applyLanguage() {
   get('edit-icons').textContent = lang === 'ru' ? 'Редактор иконок' : 'Icon editor'
   get('theme-editor-open').textContent = lang === 'ru' ? 'Редактор темы' : 'Theme editor'
   get('theme-label').textContent = lang === 'ru' ? 'Цвет темы' : 'Theme color'
-  const checkTitle = lang === 'ru' ? 'Проверить обновления' : 'Check for updates'
-  get('check-update').title = checkTitle
-  get('check-update').setAttribute('aria-label', checkTitle)
+  const ruUpdates = lang === 'ru'
+  get('updates-title').textContent = get('updates-open').textContent = ruUpdates ? 'Обновления' : 'Updates'
+  get('updates-close').setAttribute('aria-label',ruUpdates ? 'Закрыть' : 'Close')
+  get('check-update').querySelector('span').textContent = ruUpdates ? 'Проверить обновление программы' : 'Check for app updates'
+  get('sync-author').querySelector('span').textContent = ruUpdates ? 'Синхронизировать с метками автора' : 'Sync with author markers'
+  get('sync-hint').textContent = ruUpdates ? 'Загрузить метки и значки с GitHub. Ваши правки, удаления и отметки «Найдено» сохранятся.' : 'Download markers and icons from GitHub. Your edits, deletions and found status will be kept.'
   get('backup-save').textContent = settings.save
   get('backup-load').textContent = settings.load
   get('backup-hint').textContent = window.atlas?.saveBackup ? settings.hint : (lang === 'ru'
@@ -2694,6 +2768,8 @@ async function initializeMapProfile() {
   if (!response.ok) throw new Error('Initial map unavailable')
   const data = await response.json()
   if (data.version !== 1 || !Array.isArray(data.markers) || !Array.isArray(data.progress)) return
+  let baseline
+  try { baseline = authorData(data) } catch { /* Older bundled profiles still work. */ }
   // Check and seed both stores in a single transaction, even if two tabs start together.
   let created = false
   await mapDatabase(['markers', 'progress'], 'readwrite', transaction => {
@@ -2705,6 +2781,7 @@ async function initializeMapProfile() {
       if (markerCount.result || progressCount.result) return
       for (const record of data.markers) markers.put(record)
       for (const [key, value] of data.progress) progress.put(value, key)
+      if (baseline) progress.put(baseline,baselineKey)
       created = true
     }
   })

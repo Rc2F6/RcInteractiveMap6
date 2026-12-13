@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="atlas-version" content="1.9.1">
+  <meta name="atlas-version" content="1.9.2">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Леонида · Атлас GTA VI</title>
   <link rel="icon" href="./leonida-icon.ico" type="image/x-icon" sizes="any">
@@ -10,6 +10,14 @@
   <link rel="stylesheet" href="./icon-studio.css">
 </head>
 <body>
+  <dialog id="updates-dialog" class="theme-window" aria-labelledby="updates-title">
+    <header><h2 id="updates-title">Обновления</h2><button id="updates-close" aria-label="Закрыть" type="button">×</button></header>
+    <button id="check-update" type="button"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6M4 14a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></svg><span>Проверить обновление программы</span></button>
+    <p id="program-result" role="status"></p>
+    <button id="sync-author" type="button"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Синхронизировать с метками автора</span></button>
+    <p id="sync-hint"></p>
+    <p id="sync-result" role="status" hidden></p>
+  </dialog>
   <dialog id="theme-editor" class="theme-window">
     <header><h2>Редактор темы</h2><button aria-label="Закрыть" type="button">×</button></header>
   </dialog>
@@ -117,12 +125,10 @@
           <button id="theme-toggle" type="button" aria-expanded="false" aria-controls="theme-colors">
             <span class="theme-dot"></span><span id="theme-label">Цвет темы</span>
           </button>
-          <button id="check-update" type="button" title="Проверить обновления" aria-label="Проверить обновления">
-            <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6M4 14a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></svg>
-          </button>
         </div>
         <div id="theme-colors" hidden></div>
         <div class="appearance-row"><select id="brightness" aria-label="Режим оформления"><option value="classic">Классический</option><option value="dark">Тёмный</option><option value="light">Светлый</option></select><button id="backdrop-open">Редактор фона</button></div>
+        <button id="updates-open" type="button" aria-haspopup="dialog">Обновления</button>
         <span id="installed-version"></span>
         <p id="update-status" class="hint" role="status" hidden></p>
         <p id="backup-status" class="hint" role="status"></p>
