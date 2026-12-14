@@ -1,6 +1,6 @@
 # Леонида · Атлас GTA VI
 
-Интерактивная карта Леониды для Grand Theft Auto VI. Находите места по категориям, отмечайте посещённые точки, добавляйте собственные метки и рисуйте для них иконки.
+Редактор интерактивной карты Леониды для Grand Theft Auto VI. Находите места по категориям, отмечайте посещённые точки, добавляйте собственные метки и рисуйте для них иконки.
 
 **[Открыть в браузере](https://rc2f6.github.io/RcInteractiveMap6/)** · **[Windows x64 (ZIP, 1,27 ГБ)](https://github.com/Rc2F6/RcInteractiveMap6/releases/download/v1.9.7/GTA.6.Map.v1.9.7.zip)** · **[Android (APK, 1,06 ГБ)](https://github.com/Rc2F6/RcInteractiveMap6/releases/download/v1.9.7/Leonida-1.9.7.apk)** · [Все релизы](https://github.com/Rc2F6/RcInteractiveMap6/releases)
 
