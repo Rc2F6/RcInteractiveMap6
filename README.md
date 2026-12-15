@@ -305,3 +305,6 @@ python -m http.server 8000 --bind 127.0.0.1 --directory public
 Для сторонних значков см. [список источников](public/reference-map/editor-icons/SOURCES.txt), [Apache License 2.0](public/reference-map/editor-icons/APACHE-2.0.txt) и [лицензию Ferreira](public/reference-map/editor-icons/FERREIRA-LICENSE.txt). При распространении материалов сохраняйте сопровождающие лицензии.
 
 Grand Theft Auto VI, Rockstar Games, PlayStation, PSN, PS5 и PS Remote Play — товарные знаки соответствующих правообладателей.
+
+Если хотите отблагодарить, дать на чай, пожертвовать, заданатить или просто сказать "Спасибо!", безвозмездно:
+https://www.donationalerts.com/r/rc2f6
