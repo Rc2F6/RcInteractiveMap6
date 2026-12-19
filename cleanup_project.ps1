@@ -18,6 +18,7 @@ $keepExact = @(
     "discovery.mjs",
     "remote-play.mjs",
     "remote_play_tracker.py",
+    "newspaper-scan.mjs",
     "scan_newspaper.py",
     "package.json",
     "package-lock.json",

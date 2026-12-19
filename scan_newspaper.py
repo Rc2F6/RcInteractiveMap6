@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from playwright.async_api import async_playwright
 
-ROOT = Path(r"F:\Programing\GTA 6 Map")
+ROOT = Path(__file__).resolve().parent
 REF_DIR = ROOT / "public" / "reference-map"
 MEDIA_DIR = REF_DIR / "gazeta-media"
 NEWSPAPER_PATH = REF_DIR / "newspaper.json"

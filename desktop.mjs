@@ -10,6 +10,7 @@ import {promisify} from 'node:util'
 import {registerBackupHandlers} from './atlas-backup.mjs'
 import {downloadUpdate, findUpdate} from './atlas-update.mjs'
 import {discover} from './discovery.mjs'
+import {scanNewspaper} from './newspaper-scan.mjs'
 import { appendFileSync } from 'node:fs'
 const runtimeLogFile = join(process.cwd(), 'app_runtime.log')
 function writeRuntimeLog(tag, payload = null) {
@@ -254,18 +255,23 @@ function runNewspaperScan(reason = 'timer') {
   newspaperScan = (async () => {
     await writeStartupLog('NEWSPAPER_SCAN_START', {reason})
     try {
-      const scriptPath = join(appDir, 'scan_newspaper.py')
-      const {stdout} = await promisify(execFile)('python', [scriptPath], {
-        cwd: appDir, timeout: 120000, env: {...process.env, PYTHONIOENCODING: 'utf-8'},
+      const result = await scanNewspaper({publicDir})
+      if (!result?.ok) throw new Error('Newspaper scanner reported failure')
+      await writeStartupLog('NEWSPAPER_SCAN_DONE', {
+        reason,
+        issue: result.issueNumber || null,
+        mapFinds: (result.mapFinds || []).length,
+        freshFinds: (result.freshFinds || []).length,
+        gtaNews: (result.gtaNews || []).length,
+        imagesDownloaded: (result.localImages || []).length,
+        addedPointsCount: result.addedPointsCount || 0,
+        scannedAt: result.scannedAt || null,
       })
-      const result = JSON.parse(stdout.trim().split(/\r?\n/).at(-1))
-      if (!result.ok) throw new Error('Newspaper scanner reported failure')
-      await writeStartupLog('NEWSPAPER_SCAN_DONE', {reason, ...result})
       if (window && !window.isDestroyed()) window.webContents.send('newspaper:updated')
       return {ok: true}
     } catch (error) {
-      await writeStartupLog('NEWSPAPER_SCAN_ERR', {reason, error: String(error)})
-      return {ok: false}
+      await writeStartupLog('NEWSPAPER_SCAN_ERR', {reason, error: String(error?.stack || error)})
+      return {ok: false, error: String(error?.message || error)}
     }
   })().finally(() => { newspaperScan = null })
   return newspaperScan
