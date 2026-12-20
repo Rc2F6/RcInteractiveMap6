@@ -2,7 +2,7 @@
 
 Редактор интерактивной карты Леониды для Grand Theft Auto VI. Находите места по категориям, отмечайте посещённые точки, добавляйте собственные метки и рисуйте для них иконки.
 
-**[Открыть в браузере](https://rc2f6.github.io/RcInteractiveMap6/)** · **[Windows x64 (ZIP, 1,27 ГБ)](https://github.com/Rc2F6/RcInteractiveMap6/releases/download/v1.9.8/GTA.6.Map.v1.9.8.zip)** · **[Android (APK, 1,06 ГБ)](https://github.com/Rc2F6/RcInteractiveMap6/releases/download/v1.9.7/Leonida-1.9.7.apk)** · [Все релизы](https://github.com/Rc2F6/RcInteractiveMap6/releases)
+**[Открыть в браузере](https://rc2f6.github.io/RcInteractiveMap6/)** · **[Windows x64 (ZIP, 1,27 ГБ)](https://github.com/Rc2F6/RcInteractiveMap6/releases/download/v1.9.9/GTA.6.Map.v1.9.9.zip)** · **[Android (APK, 1,06 ГБ)](https://github.com/Rc2F6/RcInteractiveMap6/releases/download/v1.9.7/Leonida-1.9.7.apk)** · [Все релизы](https://github.com/Rc2F6/RcInteractiveMap6/releases)
 
 ## Быстрый запуск
 
@@ -33,7 +33,7 @@
 
 ### Windows x64
 
-1. На [странице v1.9.8](https://github.com/Rc2F6/RcInteractiveMap6/releases/tag/v1.9.8) в разделе **Assets** выберите **GTA.6.Map.v1.9.8.zip**. В этот архив уже входят карта и Electron.
+1. На [странице v1.9.9](https://github.com/Rc2F6/RcInteractiveMap6/releases/tag/v1.9.9) в разделе **Assets** выберите **GTA.6.Map.v1.9.9.zip**. В этот архив уже входят карта и Electron.
 2. Распакуйте весь ZIP в отдельную папку. Из-за большого количества файлов распаковка может занять несколько минут.
 3. Откройте распакованную папку и запустите `start.cmd`.
 
@@ -43,7 +43,7 @@
 
 ### Автообновление Windows
 
-Для перехода с версии 1.4.0 и старше скачайте ZIP v1.9.8 один раз. Начиная с v1.5.0 приложение при запуске и каждые шесть часов проверяет последний стабильный релиз на GitHub. Новый полный ZIP скачивается автоматически. Состояние загрузки видно в **Настройках**. Потребуется место для архива и распакованной копии.
+Для перехода с версии 1.4.0 и старше скачайте ZIP v1.9.9 один раз. Начиная с v1.5.0 приложение при запуске и каждые шесть часов проверяет последний стабильный релиз на GitHub. Новый полный ZIP скачивается автоматически. Состояние загрузки видно в **Настройках**. Потребуется место для архива и распакованной копии.
 
 После проверки SHA-256 приложение распаковывает новую версию в отдельную папку `%LOCALAPPDATA%\RcInteractiveMap6\versions`. Когда появится сообщение о готовности, сохраните открытые правки, закройте приложение и снова запустите привычный `start.cmd`. Сохраняйте исходную папку запуска. Для распаковки нужен встроенный в современные версии Windows `tar.exe`.
 

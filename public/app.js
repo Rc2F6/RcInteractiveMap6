@@ -1,6 +1,6 @@
 import {viewPhoto} from './photo-viewer.js'
 import {smartCutout} from './smart-cutout.js'
-import {authorData, fetchAuthorMap, mergeAuthor, baselineKey, pinsKey, iconsKey, categoriesKey} from './author-sync.js'
+import {authorData, fetchAuthorMap, mergeAuthor, baselineKey, deletedKey, pinsKey, iconsKey, categoriesKey} from './author-sync.js'
 
 function debugLog(msg, extra = null) {
   const entry = `[${new Date().toISOString()}] ${msg}` + (extra !== null ? ` | ${JSON.stringify(extra)}` : '')
@@ -300,6 +300,24 @@ function completedKey() { return 'leonida.completed.v1.' + (mapId || 'rockstar')
 function pointKey(p) { return p.id ?? `${p.kind}:${p.category ?? ''}:${p.name_en || p.name}:${p.x.toFixed(5)}:${p.y.toFixed(5)}` }
 
 let deletedMarkers = new Set()
+
+function deletedList(value) {
+  let list = value
+  if (typeof value === 'string') {
+    try { list = JSON.parse(value) } catch { list = [] }
+  }
+  return Array.isArray(list) ? list.filter(id => typeof id === 'string' && id.length > 0) : []
+}
+
+function uniquePoints(list) {
+  const seen = new Set()
+  return list.filter(point => {
+    const key = pointKey(point)
+    if (seen.has(key) || deletedMarkers.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
 
 const filterCategoryAliases = new Map([
   ['atm', 'atms'], ['gym', 'gyms'], ['ammu_nation', 'ammu_nations'],
@@ -625,23 +643,32 @@ async function synchronizeAuthor() {
     const pins = progress.get(pinsKey)
     const icons = progress.get(iconsKey)
     const categories = progress.get(categoriesKey)
+    const savedDeleted = progress.get(deletedKey)
     const prior = progress.get(baselineKey)
     const fallback = (key, value) => {
       try { return JSON.parse(storageGet(key)) ?? value } catch { return value }
     }
     prior.onsuccess = () => {
+      const localDeleted = [...new Set([
+        ...deletedList(savedDeleted.result),
+        ...deletedList(storageGet(deletedKey)),
+        ...markers.result.filter(record => record.deleted).map(record => record.key),
+      ])]
       const local = {markers:markers.result, pins:pins.result ?? fallback(pinsKey, []),
-        workshop:icons.result ?? iconWorkshop, categories:categories.result ?? fallback(categoriesKey, [])}
+        workshop:icons.result ?? iconWorkshop, categories:categories.result ?? fallback(categoriesKey, []),
+        deleted:localDeleted}
       merged = mergeAuthor(local,remote,prior.result)
       const current = new Map(local.markers.map(m => [m.key,m]))
       for (const row of merged.markers) if (current.get(row.key) !== row) store.put(row)
       progress.put(merged.pins,pinsKey)
       progress.put(merged.workshop,iconsKey)
       progress.put(merged.categories,categoriesKey)
+      progress.put(merged.deleted,deletedKey)
       progress.put(remote,baselineKey)
     }
   })
-  for (const [key,value] of [[pinsKey,merged.pins],[iconsKey,merged.workshop],[categoriesKey,merged.categories]]) {
+  for (const [key,value] of [[pinsKey,merged.pins],[iconsKey,merged.workshop],
+    [categoriesKey,merged.categories],[deletedKey,merged.deleted]]) {
     storageSet(key,JSON.stringify(value))
   }
   return merged
@@ -816,6 +843,7 @@ async function deleteMarker(point) {
   await markerEdits({key, deleted: true})
   if (point.filterGroup) rememberFilterMarker(point)
   deletedMarkers.add(key)
+  try { await saveProgress(deletedKey, [...deletedMarkers].sort()) } catch {}
   const personal = points.includes(point)
   if (personal) points = points.filter(other => other !== point)
   if (completed.delete(key)) void saveCompleted()
@@ -2527,12 +2555,28 @@ async function loadMap(id, remember = false) {
 
   const places = reference?.points ?? (mapId ? [] : landmarks)
   try {
-    const records = await markerEdits()
-    deletedMarkers = new Set(records.filter(record => record.deleted).map(record => record.key))
-    points = points.filter(point => !deletedMarkers.has(pointKey(point)))
-    const edits = new Map(records.filter(record => !record.deleted).map(record => [record.key, record.changes]))
+    const [records, savedDeleted] = await Promise.all([
+      markerEdits(),
+      mapDatabase('progress', 'readonly', store => store.get(deletedKey)).catch(() => undefined),
+    ])
+    let savedList = savedDeleted
+    if (savedList === undefined) {
+      try { savedList = JSON.parse(storageGet(deletedKey)) } catch {}
+    }
+    deletedMarkers = new Set([
+      ...deletedList(savedList),
+      ...records.filter(record => record.deleted).map(record => record.key),
+    ])
+    const normalizedDeleted = [...deletedMarkers].sort()
+    if (JSON.stringify(deletedList(savedList).sort()) !== JSON.stringify(normalizedDeleted)) {
+      await saveProgress(deletedKey, normalizedDeleted)
+    }
+    points = uniquePoints(points)
+    const edits = new Map(records.filter(record => !record.deleted && !deletedMarkers.has(record.key))
+      .map(record => [record.key, record.changes]))
     for (const point of places) {
       const key = pointKey(point)
+      if (deletedMarkers.has(key)) continue
       const changes = edits.get(key)
       if (changes) Object.assign(point, {id: key}, changes)
     }
@@ -2764,6 +2808,7 @@ async function initializeMapProfile() {
   if (data.version !== 1 || !Array.isArray(data.markers) || !Array.isArray(data.progress)) return
   let baseline
   try { baseline = authorData(data) } catch { /* Older bundled profiles still work. */ }
+  const seededDeleted = baseline?.deleted ?? deletedList(data.progress.find(row => row[0] === deletedKey)?.[1] ?? [])
   // Check and seed both stores in a single transaction, even if two tabs start together.
   let created = false
   await mapDatabase(['markers', 'progress'], 'readwrite', transaction => {
@@ -2775,12 +2820,14 @@ async function initializeMapProfile() {
       if (markerCount.result || progressCount.result) return
       for (const record of data.markers) markers.put(record)
       for (const [key, value] of data.progress) progress.put(value, key)
+      if (seededDeleted.length) progress.put(seededDeleted, deletedKey)
       if (baseline) progress.put(baseline,baselineKey)
       created = true
     }
   })
   if (created) {
     for (const [key, value] of data.progress) storageSet(key, JSON.stringify(value))
+    if (seededDeleted.length) storageSet(deletedKey, JSON.stringify(seededDeleted))
     for (const [key, value] of data.local) storageSet(key, value)
   }
 }
@@ -3111,7 +3158,7 @@ function closeIconPicker() {
 }
 
 function persistCustomPinsForever() {
-  const customOnly = points.filter(p => p.kind === 'pin' || p.kind === 'character')
+  const customOnly = uniquePoints(points.filter(p => p.kind === 'pin' || p.kind === 'character'))
   const sentImages = new Map(customOnly.map(p => [p.id, p.images]))
   const snapshot = customOnly.map(p => ({...p}))
   const key = storageKey()
@@ -3140,7 +3187,7 @@ async function loadPersistedCustomPins() {
   try {
     const saved = await mapDatabase('progress', 'readonly', store => store.get(key))
     if (Array.isArray(saved)) {
-      points = saved.filter(point => !deletedMarkers.has(pointKey(point)))
+      points = uniquePoints(saved)
       return
     }
   } catch {}
@@ -3148,7 +3195,7 @@ async function loadPersistedCustomPins() {
   try {
     const saved = await window.atlas?.loadCustomPins()
     if (Array.isArray(saved)) {
-      points = saved.filter(point => !deletedMarkers.has(pointKey(point)))
+      points = uniquePoints(saved)
       await saveProgress(key, points)
     }
   } catch {}
